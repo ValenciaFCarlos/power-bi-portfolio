@@ -1,0 +1,180 @@
+table fact_shipment
+	lineageTag: b698ab4d-1a92-41cb-89e8-517315e32c47
+
+	column shipment_id
+		dataType: string
+		lineageTag: dc2cca2c-6289-4189-b089-d57af849c531
+		summarizeBy: none
+		sourceColumn: shipment_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_id
+		dataType: string
+		lineageTag: 170d800b-41bf-4482-aeae-c9b9e16272bf
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column warehouse_id
+		dataType: string
+		lineageTag: 96f0d491-5694-4bb8-9003-0d3829c737a6
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column shipped_date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 68351236-9e44-4668-8822-0ba58c4297c9
+		summarizeBy: none
+		sourceColumn: shipped_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column expected_delivery_date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 336901ff-2046-4170-a02d-154227227e95
+		summarizeBy: none
+		sourceColumn: expected_delivery_date
+
+		variation Variation
+			isDefault
+			relationship: 42f6dd93-d398-4ca3-864c-66959ec613f5
+			defaultHierarchy: LocalDateTable_67c4efd2-3cad-4748-b0f1-5097eb7edf01.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column actual_delivery_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 6735598a-6c51-4417-b13d-33842452ee66
+		summarizeBy: none
+		sourceColumn: actual_delivery_date
+
+		variation Variation
+			isDefault
+			relationship: 4f2d6a85-0948-43a0-b3fa-af8c1308c506
+			defaultHierarchy: LocalDateTable_e211698e-31f0-4e3b-aacd-3868c7958f44.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column actual_delivery_days
+		dataType: double
+		lineageTag: 6d121a1f-2e66-41b9-91e0-65946fb58113
+		summarizeBy: sum
+		sourceColumn: actual_delivery_days
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column shipping_cost
+		dataType: double
+		lineageTag: 06d8fe8b-c4ad-4228-bdc7-08411b23fd26
+		summarizeBy: sum
+		sourceColumn: shipping_cost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column delivery_rating
+		dataType: double
+		lineageTag: d066b07c-7557-43f6-83e9-279778c34aa9
+		summarizeBy: sum
+		sourceColumn: delivery_rating
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column expected_delivery_days
+		dataType: int64
+		lineageTag: 33706c33-832c-4947-9126-4e1c3be17225
+		summarizeBy: sum
+		sourceColumn: expected_delivery_days
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column delay_days
+		dataType: double
+		lineageTag: 056d2718-cb9b-4539-9840-4145f7f3f8e0
+		summarizeBy: sum
+		sourceColumn: delay_days
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ship_track_id
+		dataType: string
+		lineageTag: d50b5ec2-025e-4530-8b5b-c942344d6356
+		summarizeBy: none
+		sourceColumn: ship_track_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column ship_junk_id
+		dataType: string
+		lineageTag: 955f596e-2823-4540-81db-5866b2fcccdb
+		summarizeBy: none
+		sourceColumn: ship_junk_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column delay_reason
+		dataType: string
+		lineageTag: 8f210f8c-e1d1-4766-9ab5-d95b77eea751
+		summarizeBy: none
+		sourceColumn: delay_reason
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_shipment = m
+		mode: import
+		queryGroup: Logistics&Risk
+		source =
+				let
+				    Source = Folder.Files(RutaDatos),
+				    #"shipment.csv" = Source{[#"Folder Path"=RutaDatos,Name="shipment.csv"]}[Content],
+				    #"Imported CSV" = Csv.Document(#"shipment.csv",[Delimiter=",", Columns=16, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Imported CSV", [PromoteAllScalars=true]),
+				    #"Changed Date Types" = Table.TransformColumnTypes(#"Promoted Headers",{{"shipped_date", type date}, {"expected_delivery_date", type date}, {"actual_delivery_date", type date}}, "en-GB"),
+				    #"Changed Numerical Types" = Table.TransformColumnTypes(#"Changed Date Types",{{"delivery_days", type number}, {"shipping_cost", type number}, {"delivery_rating", type number}}),
+				    #"Renamed Day Columns" = Table.RenameColumns(#"Changed Numerical Types",{{"delivery_days", "actual_delivery_days"}}),
+				    #"Removed [customer_feedback]" = Table.RemoveColumns(#"Renamed Day Columns",{"customer_feedback"}),
+				    #"Added [expected_delivery_days]" = Table.AddColumn(#"Removed [customer_feedback]", "expected_delivery_days", each Duration.Days([expected_delivery_date] - [shipped_date]), Int64.Type),
+				    #"Added [delay_days]" = Table.AddColumn(#"Added [expected_delivery_days]", "delay_days", each
+				        if [actual_delivery_days] = null or [expected_delivery_days] = null then null
+				        else List.Max({[actual_delivery_days] - [expected_delivery_days], 0}), type number),
+				    #"Merged with dim_ship_junk" = Table.NestedJoin(#"Added [delay_days]", {"shipping_partner", "shipment_status"}, dim_ship_junk, {"shipping_partner", "shipment_status"}, "dim_ship_junk", JoinKind.LeftOuter),
+				    #"Expanded dim_ship_junk" = Table.ExpandTableColumn(#"Merged with dim_ship_junk", "dim_ship_junk", {"ship_junk_id"}, {"ship_junk_id"}),
+				    #"Removed Shipping Columns" = Table.RemoveColumns(#"Expanded dim_ship_junk",{"shipping_partner", "shipment_status"}),
+				    #"Merged with dim_shipment_tracking" = Table.NestedJoin(#"Removed Shipping Columns", {"shipment_priority", "tracking_status", "is_on_time"}, dim_shipment_tracking, {"shipment_priority", "tracking_status", "is_on_time"}, "dim_shipment_tracking", JoinKind.LeftOuter),
+				    #"Expanded dim_shipment_tracking" = Table.ExpandTableColumn(#"Merged with dim_shipment_tracking", "dim_shipment_tracking", {"ship_track_id"}, {"ship_track_id"}),
+				    #"Removed Tracking Columns" = Table.RemoveColumns(#"Expanded dim_shipment_tracking",{"shipment_priority", "tracking_status", "is_on_time"}),
+				    #"Convert Currency Column" = Table.TransformColumns(#"Removed Tracking Columns", {{"shipping_cost", each Number.Round(_ / 88.2, 2), type number}}),
+				    Reorder = Table.ReorderColumns(#"Convert Currency Column",{"shipment_id", "order_id", "warehouse_id", "ship_track_id", "ship_junk_id", "shipped_date", "expected_delivery_date", "actual_delivery_date", "expected_delivery_days", "actual_delivery_days", "delay_days", "delay_reason", "shipping_cost", "delivery_rating"})
+				in
+				    Reorder
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

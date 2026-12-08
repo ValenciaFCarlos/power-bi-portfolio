@@ -1,0 +1,124 @@
+table dim_products
+	lineageTag: 4f0700d8-25cf-4b0a-b0ea-9437699e8d95
+
+	column product_id
+		dataType: string
+		lineageTag: 6a90cbd9-48ed-46d5-b73f-24de317b9c0c
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_name
+		dataType: string
+		lineageTag: 621749e9-b107-45a8-aa66-5227682b4467
+		summarizeBy: none
+		sourceColumn: product_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column supplier_id
+		dataType: string
+		lineageTag: 1fdb8a2f-7386-4f60-87f1-94f2f9c28a5c
+		summarizeBy: none
+		sourceColumn: supplier_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column brand
+		dataType: string
+		lineageTag: 53f6d642-7fd5-43b2-ac31-d4e661a6ed03
+		summarizeBy: none
+		sourceColumn: brand
+
+		annotation SummarizationSetBy = Automatic
+
+	column cost_price
+		dataType: double
+		lineageTag: 0a8ac9fd-7d91-45b6-8070-519ce7a66626
+		summarizeBy: sum
+		sourceColumn: cost_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column selling_price
+		dataType: double
+		lineageTag: abce1560-5843-4b9a-9def-5346b9459405
+		summarizeBy: sum
+		sourceColumn: selling_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column discount_percent
+		dataType: double
+		lineageTag: fd23d00f-6be7-4548-9e1c-44f9d4ee6dd1
+		summarizeBy: sum
+		sourceColumn: discount_percent
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gst_percent
+		dataType: double
+		lineageTag: 5e986fa0-f48e-4c3b-a182-f6f1dad84b61
+		summarizeBy: sum
+		sourceColumn: gst_percent
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column stock_unit
+		dataType: string
+		lineageTag: 65eda5ad-5ece-4373-96a1-19fe791194cb
+		summarizeBy: none
+		sourceColumn: stock_unit
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_status
+		dataType: string
+		lineageTag: 73f8ccb6-aaf4-4e7c-ae96-8f9e3fe0b7bd
+		summarizeBy: none
+		sourceColumn: product_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_name
+		dataType: string
+		lineageTag: a16d904a-0650-4ddc-bb75-17ee82c32684
+		summarizeBy: none
+		sourceColumn: category_name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_products = m
+		mode: import
+		queryGroup: Sales&Orders
+		source =
+				let
+				    Source = Folder.Files(RutaDatos),
+				    #"products.csv" = Source{[#"Folder Path"=RutaDatos,Name="products.csv"]}[Content],
+				    #"Imported CSV" = Csv.Document(#"products.csv",[Delimiter=",", Columns=18, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Imported CSV", [PromoteAllScalars=true]),
+				    #"Removed unused Columns" = Table.RemoveColumns(#"Promoted Headers",{"model", "weight_kg", "warranty_months", "launch_date", "product_rating", "reorder_level", "profit_margin"}),
+				    #"Changed Multiple Data Types" = Table.TransformColumnTypes(#"Removed unused Columns",{{"cost_price", type number}, {"selling_price", type number}, {"discount_percent", type number}, {"gst_percent", type number}}),
+				    #"Merged with dim_categories" = Table.NestedJoin(#"Changed Multiple Data Types", {"category_id"}, dim_categories, {"category_id"}, "dim_categories", JoinKind.LeftOuter),
+				    #"Expanded dim_categories" = Table.ExpandTableColumn(#"Merged with dim_categories", "dim_categories", {"category_name"}, {"category_name"}),
+				    #"Removed [category_id]" = Table.RemoveColumns(#"Expanded dim_categories",{"category_id"}),
+				    #"Trimmed [product_name] & [category_name]" = Table.TransformColumns(#"Removed [category_id]",{{"product_name", Text.Trim, type text}, {"category_name", Text.Trim, type text}}),
+				    #"Convert Currency Columns" = Table.TransformColumns(#"Trimmed [product_name] & [category_name]", {{"cost_price", each _ / 88.2, type number}, {"selling_price", each _ / 88.2, type number}}),
+				    #"Rounded Currency Columns" = Table.TransformColumns(#"Convert Currency Columns",{{"cost_price", each Number.Round(_, 2), type number}, {"selling_price", each Number.Round(_, 2), type number}}),
+				    Reorder = Table.ReorderColumns(#"Rounded Currency Columns",{"product_id", "supplier_id", "product_name", "category_name", "brand", "cost_price", "selling_price", "discount_percent", "gst_percent", "stock_unit", "product_status"})
+				in
+				    Reorder
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

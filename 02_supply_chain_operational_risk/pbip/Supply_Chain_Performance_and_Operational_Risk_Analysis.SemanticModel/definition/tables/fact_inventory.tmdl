@@ -1,0 +1,130 @@
+table fact_inventory
+	lineageTag: 40aaab01-715c-4afe-b3b0-2e3767d3790a
+
+	column inventory_id
+		dataType: string
+		lineageTag: f6d5ecb1-ef59-4277-9cd9-5acd4cf83d2b
+		summarizeBy: none
+		sourceColumn: inventory_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: string
+		lineageTag: 899bec51-d5da-4a70-9d35-7a7a00864461
+		summarizeBy: none
+		sourceColumn: product_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column warehouse_id
+		dataType: string
+		lineageTag: 1614f5d3-8ef0-4286-9706-eea0796a5af5
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column available_stock
+		dataType: double
+		lineageTag: fd1c1b09-f366-4f5b-96b7-fa54c0c8d51b
+		summarizeBy: sum
+		sourceColumn: available_stock
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column reorder_level
+		dataType: double
+		lineageTag: 14e99f78-8faf-4bf2-a6d9-506efa2e79ca
+		summarizeBy: sum
+		sourceColumn: reorder_level
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column reorder_quantity
+		dataType: double
+		lineageTag: 05430f5f-b65b-4cfe-8d67-0de67c1568ae
+		summarizeBy: sum
+		sourceColumn: reorder_quantity
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column reserved_stock
+		dataType: double
+		lineageTag: d30be98f-a044-4d90-8270-d8685e6411e3
+		summarizeBy: sum
+		sourceColumn: reserved_stock
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column damaged_stock
+		dataType: double
+		lineageTag: 1fc824b8-5078-44f0-b1fb-bbba2a6a3ae2
+		summarizeBy: sum
+		sourceColumn: damaged_stock
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Inventory_Status
+		dataType: string
+		lineageTag: 01b2e617-5c22-437c-8250-8d5bc46d8bd6
+		summarizeBy: none
+		sourceColumn: Inventory_Status
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_inventory = m
+		mode: import
+		queryGroup: Inventory&Warehouses
+		source =
+				let
+				    Source = Folder.Files(RutaDatos),
+				    #"inventory.csv" = Source{[#"Folder Path"=RutaDatos,Name="inventory.csv"]}[Content],
+				    #"Imported CSV" = Csv.Document(#"inventory.csv",[Delimiter=",", Columns=10, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Imported CSV", [PromoteAllScalars=true]),
+				    #"Removed unused Columns" = Table.RemoveColumns(#"Promoted Headers",{"inventory_status", "last_restock_update"}),
+				    #"Changed Multiple Data Types" = Table.TransformColumnTypes(#"Removed unused Columns",{{"available_stock", type number}, {"reorder_level", type number}, {"reorder_quantity", type number}, {"reserved_stock", type number}, {"damaged_stock", type number}}),
+				    #"Added [Inventory_Status]" = Table.AddColumn(#"Changed Multiple Data Types", "Inventory_Status", each
+				        if [available_stock] = null or [reorder_level] = null or [reorder_quantity] = null then null
+				        else if [available_stock] <= 0 then "Out of Stock"
+				        else if [available_stock] <= [reorder_level] then "Low Stock"
+				        else if [available_stock] > (([reorder_level] + [reorder_quantity]) * 1.5) then "Overstock"
+				        else "In Stock", type text),
+				    Reordered = Table.ReorderColumns(#"Added [Inventory_Status]",{"inventory_id", "product_id", "warehouse_id", "reorder_level", "reorder_quantity", "available_stock", "reserved_stock", "damaged_stock", "Inventory_Status"})
+				in
+				    Reordered
+
+	changedProperty = IsHidden
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

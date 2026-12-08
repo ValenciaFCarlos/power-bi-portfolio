@@ -1,0 +1,136 @@
+table fact_order_items
+	lineageTag: e1ebf411-493f-4dfc-96ce-78f804564912
+
+	column order_item_id
+		dataType: string
+		lineageTag: bfa04c75-ba15-48ca-bfa0-155ce103f7ee
+		summarizeBy: none
+		sourceColumn: order_item_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_id
+		dataType: string
+		lineageTag: 62c4ffa1-6d1c-496c-ab33-57b504c2572e
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: string
+		lineageTag: 0abd5111-9748-49ac-8540-77540e2ce439
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column quantity
+		dataType: double
+		lineageTag: d5a3f7d1-c8d1-4c75-92cd-bd455ba24c4d
+		summarizeBy: sum
+		sourceColumn: quantity
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column unit_price
+		dataType: double
+		lineageTag: dc37cd0d-e4a6-4764-8ca4-d48030f070a8
+		summarizeBy: sum
+		sourceColumn: unit_price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column discount_percent
+		dataType: double
+		lineageTag: 59eef58b-54ce-4f8c-a8b8-cd1b5d99e0bd
+		summarizeBy: sum
+		sourceColumn: discount_percent
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column discount_amount
+		dataType: double
+		lineageTag: 4e9e671d-f96b-482f-9846-d03612b7320d
+		summarizeBy: sum
+		sourceColumn: discount_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column tax_amount
+		dataType: double
+		lineageTag: 0613a40b-5bae-4104-b30a-e5ed91a73ee7
+		summarizeBy: sum
+		sourceColumn: tax_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column discount_segment
+		dataType: string
+		lineageTag: e9943e56-429f-40b4-8fbf-0fee82eee065
+		summarizeBy: none
+		sourceColumn: discount_segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column line_total
+		dataType: double
+		lineageTag: f5f051ec-1d9a-4e55-853a-562d1050badc
+		summarizeBy: sum
+		sourceColumn: line_total
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column net_line_total
+		dataType: double
+		lineageTag: c56d6e2a-618b-4d8a-95c2-0cbbae6dd01a
+		summarizeBy: sum
+		sourceColumn: net_line_total
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_order_items = m
+		mode: import
+		queryGroup: Sales&Orders
+		source =
+				let
+				    Source = Folder.Files(RutaDatos),
+				    #"order_items.csv" = Source{[#"Folder Path"=RutaDatos,Name="order_items.csv"]}[Content],
+				    #"Imported CSV" = Csv.Document(#"order_items.csv",[Delimiter=",", Columns=9, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Imported CSV", [PromoteAllScalars=true]),
+				    #"Removed Raw [line_total]" = Table.RemoveColumns(#"Promoted Headers",{"line_total"}),
+				    #"Changed Multiple Data Types" = Table.TransformColumnTypes(#"Removed Raw [line_total]",{{"quantity", type number}, {"unit_price", type number}, {"discount_percent", type number}, {"discount_amount", type number}, {"tax_amount", type number}}),
+				    #"Added [line_total]" = Table.AddColumn(#"Changed Multiple Data Types", "line_total", each ([quantity]*[unit_price])-[discount_amount]+[tax_amount]),
+				    #"Added Custom" = Table.AddColumn(#"Added [line_total]", "net_line_total", each [line_total]-[tax_amount]),
+				    #"Changed line total Types" = Table.TransformColumnTypes(#"Added Custom",{{"line_total", type number},{"net_line_total", type number}}),
+				    #"Convert Currency Columns" = Table.TransformColumns(#"Changed line total Types", {{"unit_price", each _ / 88.2, type number}, {"discount_amount", each _ / 88.2, type number}, {"tax_amount", each _ / 88.2, type number}, {"line_total", each _ / 88.2, type number},{"net_line_total", each _ / 88.2, type number}}),
+				    #"Rounded Currency Columns" = Table.TransformColumns(#"Convert Currency Columns",{{"unit_price", each Number.Round(_, 2), type number}, {"discount_amount", each Number.Round(_, 2), type number}, {"tax_amount", each Number.Round(_, 2), type number}, {"line_total", each Number.Round(_, 2), type number},{"net_line_total", each Number.Round(_, 2), type number}}),
+				    #"Added [discount_segment]" = Table.AddColumn(#"Rounded Currency Columns", "discount_segment", each if [discount_percent] <= 0 then "No Discount"
+				else if [discount_percent] <= 5 then "Low"
+				else if [discount_percent] <= 10 then "Medium"
+				else if [discount_percent] <= 15 then "High"
+				else if [discount_percent] >= 16 then "Top"
+				else "Other"),
+				    #"Changed [discount_segment] Type" = Table.TransformColumnTypes(#"Added [discount_segment]",{{"discount_segment", type text}}),
+				    Reorder = Table.ReorderColumns(#"Changed [discount_segment] Type",{"order_item_id", "order_id", "product_id", "quantity", "unit_price", "discount_percent", "discount_segment", "discount_amount", "tax_amount", "line_total", "net_line_total"})
+				in
+				    Reorder
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

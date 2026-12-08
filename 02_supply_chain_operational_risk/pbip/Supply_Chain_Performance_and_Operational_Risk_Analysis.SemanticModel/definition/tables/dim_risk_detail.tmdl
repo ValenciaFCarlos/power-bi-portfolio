@@ -1,0 +1,59 @@
+table dim_risk_detail
+	lineageTag: 589f1ce7-3fd5-4067-9f67-8680415b07f8
+
+	column risk_type
+		dataType: string
+		lineageTag: 4ce0b3cd-8e7b-4614-99b4-e1c125e2c5ae
+		summarizeBy: none
+		sourceColumn: risk_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column impact_area
+		dataType: string
+		lineageTag: 5f249031-ef6a-4c38-8aa3-e5024dc17759
+		summarizeBy: none
+		sourceColumn: impact_area
+
+		annotation SummarizationSetBy = Automatic
+
+	column root_cause
+		dataType: string
+		lineageTag: d1a5fd69-eab4-4650-9d9b-9db060b209b9
+		summarizeBy: none
+		sourceColumn: root_cause
+
+		annotation SummarizationSetBy = Automatic
+
+	column risk_detail_id
+		dataType: string
+		lineageTag: 3b15265b-e133-4b48-9c37-3f44471f4ce2
+		summarizeBy: none
+		sourceColumn: risk_detail_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_risk_detail = m
+		mode: import
+		queryGroup: Logistics&Risk
+		source =
+				let
+				    Source = Folder.Files(RutaDatos),
+				    #"risk_events.csv" = Source{[#"Folder Path"=RutaDatos,Name="risk_events.csv"]}[Content],
+				    #"Imported CSV" = Csv.Document(#"risk_events.csv",[Delimiter=",", Columns=15, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Imported CSV", [PromoteAllScalars=true]),
+				
+				    #"Selected risk detail Columns" = Table.SelectColumns(#"Promoted Headers",{"risk_type", "impact_area", "root_cause"}),
+				    #"Changed Data Types" = Table.TransformColumnTypes(#"Selected risk detail Columns",{{"risk_type", type text}, {"impact_area", type text}, {"root_cause", type text}}),
+				    #"Removed Duplicates" = Table.Distinct(#"Changed Data Types"),
+				    #"Sorted Rows" = Table.Sort(#"Removed Duplicates",{{"risk_type", Order.Ascending}, {"impact_area", Order.Ascending}, {"root_cause", Order.Ascending}}),
+				    #"Added [risk_detail_id]" = Table.AddIndexColumn(#"Sorted Rows", "risk_detail_id", 1, 1, Int64.Type),
+				    #"Changed [risk_detail_id] Type" = Table.TransformColumnTypes(#"Added [risk_detail_id]",{{"risk_detail_id", type text}}),
+				    Reorder = Table.ReorderColumns(#"Changed [risk_detail_id] Type",{"risk_detail_id", "risk_type", "impact_area", "root_cause"})
+				in
+				    Reorder
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

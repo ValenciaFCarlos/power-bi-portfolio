@@ -1,0 +1,327 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.3.0/schema.json",
+  "themeCollection": {
+    "baseTheme": {
+      "name": "CY26SU04",
+      "reportVersionAtImport": {
+        "visual": "2.8.0",
+        "report": "3.2.0",
+        "page": "2.3.1"
+      },
+      "type": "SharedResources"
+    }
+  },
+  "objects": {
+    "section": [
+      {
+        "properties": {
+          "verticalAlignment": {
+            "expr": {
+              "Literal": {
+                "Value": "'Top'"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspacePane": [
+      {
+        "properties": {
+          "expanded": {
+            "expr": {
+              "Literal": {
+                "Value": "true"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "resourcePackages": [
+    {
+      "name": "SharedResources",
+      "type": "SharedResources",
+      "items": [
+        {
+          "name": "CY26SU04",
+          "path": "BaseThemes/CY26SU04.json",
+          "type": "BaseTheme"
+        }
+      ]
+    },
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "4ce236f9-98d6-49ed-9995-549bd77750804701896765.png",
+          "path": "4ce236f9-98d6-49ed-9995-549bd77750804701896765.png",
+          "type": "Image"
+        },
+        {
+          "name": "nav_notes_active.svg",
+          "path": "nav_notes_active.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_notes.svg",
+          "path": "nav_notes.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_supplier_active.svg",
+          "path": "nav_supplier_active.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_supplier.svg",
+          "path": "nav_supplier.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_warehouse_active.svg",
+          "path": "nav_warehouse_active.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_warehouse.svg",
+          "path": "nav_warehouse.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nf_dq_table.svg",
+          "path": "nf_dq_table.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nf_icon_bulb.svg",
+          "path": "nf_icon_bulb.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nf_icon_check.svg",
+          "path": "nf_icon_check.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nf_icon_credits.svg",
+          "path": "nf_icon_credits.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nf_icon_discount.svg",
+          "path": "nf_icon_discount.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nf_icon_late.svg",
+          "path": "nf_icon_late.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nf_icon_limits.svg",
+          "path": "nf_icon_limits.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nf_icon_model.svg",
+          "path": "nf_icon_model.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nf_icon_overstock.svg",
+          "path": "nf_icon_overstock.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nf_icon_severity.svg",
+          "path": "nf_icon_severity.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nf_icon_supplier.svg",
+          "path": "nf_icon_supplier.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nf_model.svg",
+          "path": "nf_model.svg",
+          "type": "Image"
+        },
+        {
+          "name": "sp_icon_building.svg",
+          "path": "sp_icon_building.svg",
+          "type": "Image"
+        },
+        {
+          "name": "sp_icon_percent.svg",
+          "path": "sp_icon_percent.svg",
+          "type": "Image"
+        },
+        {
+          "name": "sp_icon_shield.svg",
+          "path": "sp_icon_shield.svg",
+          "type": "Image"
+        },
+        {
+          "name": "sp_icon_truck.svg",
+          "path": "sp_icon_truck.svg",
+          "type": "Image"
+        },
+        {
+          "name": "wh_icon_atrisk.svg",
+          "path": "wh_icon_atrisk.svg",
+          "type": "Image"
+        },
+        {
+          "name": "wh_icon_overstock.svg",
+          "path": "wh_icon_overstock.svg",
+          "type": "Image"
+        },
+        {
+          "name": "wh_icon_reorder.svg",
+          "path": "wh_icon_reorder.svg",
+          "type": "Image"
+        },
+        {
+          "name": "wh_icon_stockout.svg",
+          "path": "wh_icon_stockout.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_home.svg",
+          "path": "nav_home.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_revenue.svg",
+          "path": "nav_revenue.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_revenue_active.svg",
+          "path": "nav_revenue_active.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_inventory.svg",
+          "path": "nav_inventory.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_inventory_active.svg",
+          "path": "nav_inventory_active.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_logistics.svg",
+          "path": "nav_logistics.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_logistics_active.svg",
+          "path": "nav_logistics_active.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ic_sales_up_cyan.svg",
+          "path": "ic_sales_up_cyan.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ic_wallet_cyan.svg",
+          "path": "ic_wallet_cyan.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ic_repeat_cyan.svg",
+          "path": "ic_repeat_cyan.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ic_tag_cyan.svg",
+          "path": "ic_tag_cyan.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ic_box_teal.svg",
+          "path": "ic_box_teal.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ic_warehouse_light.svg",
+          "path": "ic_warehouse_light.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ic_box_alert_orange.svg",
+          "path": "ic_box_alert_orange.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ic_loss_orange.svg",
+          "path": "ic_loss_orange.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ic_truck_steel.svg",
+          "path": "ic_truck_steel.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ic_clock_steel.svg",
+          "path": "ic_clock_steel.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ic_box_steel.svg",
+          "path": "ic_box_steel.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ic_alert_amber.svg",
+          "path": "ic_alert_amber.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ic_loss_red.svg",
+          "path": "ic_loss_red.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ic_alert_red.svg",
+          "path": "ic_alert_red.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ic_check_green.svg",
+          "path": "ic_check_green.svg",
+          "type": "Image"
+        },
+        {
+          "name": "ic_doc_cyan.svg",
+          "path": "ic_doc_cyan.svg",
+          "type": "Image"
+        },
+        {
+          "name": "home_bg.png",
+          "path": "home_bg.png",
+          "type": "Image"
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "useStylableVisualContainerHeader": true,
+    "exportDataMode": "AllowSummarized",
+    "defaultDrillFilterOtherVisuals": true,
+    "allowChangeFilterTypes": true,
+    "useEnhancedTooltips": true,
+    "useDefaultAggregateDisplayName": true,
+    "queryLimitOption": "None",
+    "customMemoryLimit": "1048576",
+    "customTimeoutLimit": "225"
+  }
+}

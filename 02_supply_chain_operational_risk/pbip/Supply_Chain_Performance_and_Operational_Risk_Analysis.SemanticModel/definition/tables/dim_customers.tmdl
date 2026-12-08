@@ -1,0 +1,60 @@
+table dim_customers
+	lineageTag: 70a65f9c-8c53-4179-bba5-83b3267e2464
+
+	column customer_id
+		dataType: string
+		lineageTag: 3aaf44e2-dac6-4dbc-a016-45f565e4b22e
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column state
+		dataType: string
+		lineageTag: a124a357-c7bd-41be-9b07-945da51e7dc1
+		summarizeBy: none
+		sourceColumn: state
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_segment
+		dataType: string
+		lineageTag: 4ea2e80c-7ba7-4f38-bc80-eb4561565519
+		summarizeBy: none
+		sourceColumn: customer_segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column loyalty_level
+		dataType: string
+		lineageTag: 4792db21-c8c0-4933-bf49-7207e60381d4
+		summarizeBy: none
+		sourceColumn: loyalty_level
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: d67c4ed1-9a89-4183-9131-13ff14eeee4a
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_customers = m
+		mode: import
+		queryGroup: Sales&Orders
+		source =
+				let
+				    Source = Folder.Files(RutaDatos),
+				    #"customers.csv" = Source{[#"Folder Path"=RutaDatos,Name="customers.csv"]}[Content],
+				    #"Imported CSV" = Csv.Document(#"customers.csv",[Delimiter=",", Columns=15, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Imported CSV", [PromoteAllScalars=true]),
+				    #"Removed unused Columns" = Table.RemoveColumns(#"Promoted Headers", {"email", "phone", "postal_code", "first_name", "last_name", "gender", "date_of_birth", "country", "city", "registration_date"})
+				in
+				    #"Removed unused Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,58 @@
+table dim_shipment_tracking
+	lineageTag: 1ac7f9d4-0837-41bf-a9a8-bc13d3bbe37b
+
+	column shipment_priority
+		dataType: string
+		lineageTag: c55dc874-49af-44df-9b82-d9942d7918b4
+		summarizeBy: none
+		sourceColumn: shipment_priority
+
+		annotation SummarizationSetBy = Automatic
+
+	column tracking_status
+		dataType: string
+		lineageTag: f3be6676-757b-4c4f-ad55-089ee4613780
+		summarizeBy: none
+		sourceColumn: tracking_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_on_time
+		dataType: string
+		lineageTag: 4c994ef2-caec-4e1c-8a60-da46966c10a2
+		summarizeBy: none
+		sourceColumn: is_on_time
+
+		annotation SummarizationSetBy = Automatic
+
+	column ship_track_id
+		dataType: string
+		lineageTag: 62f5e203-47f2-412d-b9b1-abb40f80b341
+		summarizeBy: none
+		sourceColumn: ship_track_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_shipment_tracking = m
+		mode: import
+		queryGroup: Logistics&Risk
+		source =
+				let
+				    Source = Folder.Files(RutaDatos),
+				    #"shipment.csv" = Source{[#"Folder Path"=RutaDatos,Name="shipment.csv"]}[Content],
+				    #"Imported CSV" = Csv.Document(#"shipment.csv",[Delimiter=",", Columns=16, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Imported CSV", [PromoteAllScalars=true]),
+				
+				    #"Selected Tracking Columns" = Table.SelectColumns(#"Promoted Headers",{"shipment_priority", "tracking_status", "is_on_time"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Selected Tracking Columns"),
+				    #"Sorted Rows" = Table.Sort(#"Removed Duplicates",{{"shipment_priority", Order.Ascending}, {"tracking_status", Order.Ascending}, {"is_on_time", Order.Ascending}}),
+				    #"Added [ship_track_id]" = Table.AddIndexColumn(#"Sorted Rows", "ship_track_id", 1, 1, Int64.Type),
+				    #"Changed [ship_track_id] Type" = Table.TransformColumnTypes(#"Added [ship_track_id]",{{"ship_track_id", type text}}),
+				    Reorder = Table.ReorderColumns(#"Changed [ship_track_id] Type",{"ship_track_id", "tracking_status", "shipment_priority", "is_on_time"})
+				in
+				    Reorder
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

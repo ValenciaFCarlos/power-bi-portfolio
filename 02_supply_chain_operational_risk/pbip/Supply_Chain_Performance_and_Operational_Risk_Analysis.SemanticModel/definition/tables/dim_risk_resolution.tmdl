@@ -1,0 +1,66 @@
+table dim_risk_resolution
+	lineageTag: 8d32ede9-7399-4357-b9b0-219b72f74803
+
+	column status
+		dataType: string
+		lineageTag: 7f40a847-c3ba-4ac2-aa98-ab57cba7f6d7
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column resolution_action
+		dataType: string
+		lineageTag: ed762df3-269c-4bc6-8ad9-c069e1eca8ea
+		summarizeBy: none
+		sourceColumn: resolution_action
+
+		annotation SummarizationSetBy = Automatic
+
+	column risk_resulotion_id
+		dataType: string
+		lineageTag: 9a9ab51f-b871-422c-86a3-819da7542a9c
+		summarizeBy: none
+		sourceColumn: risk_resulotion_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_open_risk
+		dataType: int64
+		formatString: 0
+		lineageTag: dbd301b0-62c4-4eb2-bed1-740551d00587
+		summarizeBy: none
+		sourceColumn: is_open_risk
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_risk_resolution = m
+		mode: import
+		queryGroup: Logistics&Risk
+		source =
+				let
+				    Source = Folder.Files(RutaDatos),
+				    #"risk_events.csv" = Source{[#"Folder Path"=RutaDatos,Name="risk_events.csv"]}[Content],
+				    #"Imported CSV" = Csv.Document(#"risk_events.csv",[Delimiter=",", Columns=15, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Imported CSV", [PromoteAllScalars=true]),
+				
+				    #"Selected Resolution Columns" = Table.SelectColumns(#"Promoted Headers",{"status", "resolution_action"}),
+				    #"Changed DataTypes" = Table.TransformColumnTypes(#"Selected Resolution Columns",{{"status", type text}, {"resolution_action", type text}}),
+				
+				    #"Added [is_open_risk]" = Table.AddColumn(#"Changed DataTypes", "is_open_risk", each
+				        if [status] = null then null
+				        else if [status] = "Resolved" then 0
+				        else 1, Int64.Type),
+				
+				    #"Removed Duplicates" = Table.Distinct(#"Added [is_open_risk]"),
+				    #"Sorted Rows" = Table.Sort(#"Removed Duplicates",{{"status", Order.Ascending}, {"resolution_action", Order.Ascending}}),
+				    #"Added [risk_resulotion_id]" = Table.AddIndexColumn(#"Sorted Rows", "risk_resulotion_id", 1, 1, Int64.Type),
+				    #"Changed [risk_resulotion_id] Type" = Table.TransformColumnTypes(#"Added [risk_resulotion_id]",{{"risk_resulotion_id", type text}}),
+				    Reorder = Table.ReorderColumns(#"Changed [risk_resulotion_id] Type",{"risk_resulotion_id", "status", "is_open_risk", "resolution_action"})
+				in
+				    Reorder
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,52 @@
+table dim_ship_junk
+	lineageTag: bc317e07-ef42-4272-a68a-f12fe6102c94
+
+	column shipping_partner
+		dataType: string
+		lineageTag: 4ca1f8bf-17b4-4864-85e8-599220f8122f
+		summarizeBy: none
+		sourceColumn: shipping_partner
+
+		annotation SummarizationSetBy = Automatic
+
+	column shipment_status
+		dataType: string
+		lineageTag: 94b6323d-f540-4f7c-bc76-a3ce92915988
+		summarizeBy: none
+		sourceColumn: shipment_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column ship_junk_id
+		dataType: string
+		lineageTag: 1b41c923-38f0-40fa-935f-0d91fe0fab48
+		summarizeBy: none
+		sourceColumn: ship_junk_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_ship_junk = m
+		mode: import
+		queryGroup: Logistics&Risk
+		source =
+				let
+				    Source = Csv.Document(
+				        File.Contents(RutaDatos & "shipment.csv"),
+				        [Delimiter=",", Columns=16, Encoding=1252, QuoteStyle=QuoteStyle.None]
+				    ),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				
+				    #"Selected Columns" = Table.SelectColumns(#"Promoted Headers",{"shipping_partner", "shipment_status"}),
+				    #"Changed Text Types" = Table.TransformColumnTypes(#"Selected Columns",{{"shipping_partner", type text}, {"shipment_status", type text}}),
+				    #"Removed Duplicates" = Table.Distinct(#"Changed Text Types"),
+				    #"Sorted Rows" = Table.Sort(#"Removed Duplicates",{{"shipment_status", Order.Ascending}, {"shipping_partner", Order.Ascending}}),
+				    #"Added [ship_junk_id]" = Table.AddIndexColumn(#"Sorted Rows", "ship_junk_id", 1, 1, Int64.Type),
+				    #"Changed [ship_junk_id] Type" = Table.TransformColumnTypes(#"Added [ship_junk_id]",{{"ship_junk_id", type text}}),
+				    Reorder = Table.ReorderColumns(#"Changed [ship_junk_id] Type",{"ship_junk_id", "shipping_partner", "shipment_status"})
+				in
+				    Reorder
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

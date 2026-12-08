@@ -1,0 +1,178 @@
+table fact_risk_events
+	lineageTag: b3361df4-c7b6-48b5-81e2-853dd610a853
+
+	column risk_event_id
+		dataType: string
+		lineageTag: 4bbfb473-1759-4cec-a076-8c5f23841e6f
+		summarizeBy: none
+		sourceColumn: risk_event_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column shipment_id
+		dataType: string
+		lineageTag: 8139c1dc-3fd4-4438-9f03-476e40b513bc
+		summarizeBy: none
+		sourceColumn: shipment_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column warehouse_id
+		dataType: string
+		lineageTag: 39325d0e-025f-4572-933f-dd748ce19726
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column supplier_id
+		dataType: string
+		lineageTag: d4295230-4c19-4324-adad-d48f374dec9d
+		summarizeBy: none
+		sourceColumn: supplier_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: string
+		lineageTag: bdd3a028-45a5-44b5-bcff-eeba649ae326
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column event_date
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 9c10199b-4686-44ea-b63b-2df90654d3e3
+		summarizeBy: none
+		sourceColumn: event_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column estimated_loss
+		dataType: double
+		lineageTag: 0390aa11-dfcf-4790-acdf-57493b1c55e5
+		summarizeBy: sum
+		sourceColumn: estimated_loss
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column resolved_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f28945f7-dba7-429e-9496-ab37d16db23c
+		summarizeBy: none
+		sourceColumn: resolved_date
+
+		variation Variation
+			isDefault
+			relationship: 76550a9b-9940-4522-b5f1-1d3f96907996
+			defaultHierarchy: LocalDateTable_dce257c9-1628-44fc-a937-ad046c9090fd.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column days_to_resolve
+		dataType: int64
+		lineageTag: d9e57fbe-37bb-4717-a784-7a19c99744c2
+		summarizeBy: sum
+		sourceColumn: days_to_resolve
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column risk_classify_id
+		dataType: string
+		lineageTag: c9f6fd2f-0bbb-499b-ba55-1e390a92fc80
+		summarizeBy: none
+		sourceColumn: risk_classify_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column risk_detail_id
+		dataType: string
+		lineageTag: 05f5168e-b4e9-4fb0-8e23-cc2954d08f52
+		summarizeBy: none
+		sourceColumn: risk_detail_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column risk_resulotion_id
+		dataType: string
+		lineageTag: debf3fc0-730f-4b4e-b3fb-14a1353433b1
+		summarizeBy: none
+		sourceColumn: risk_resulotion_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column ship_track_id
+		dataType: string
+		lineageTag: 85003a75-9efe-4350-9348-e1e8f2238f4f
+		summarizeBy: none
+		sourceColumn: ship_track_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column ship_junk_id
+		dataType: string
+		lineageTag: f79183a1-d1fc-4788-b906-dc56465fe5c6
+		summarizeBy: none
+		sourceColumn: ship_junk_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_risk_events = m
+		mode: import
+		queryGroup: Logistics&Risk
+		source =
+				let
+				    Source = Folder.Files(RutaDatos),
+				    #"risk_events.csv" = Source{[#"Folder Path"=RutaDatos,Name="risk_events.csv"]}[Content],
+				    #"Imported CSV" = Csv.Document(#"risk_events.csv",[Delimiter=",", Columns=15, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Imported CSV", [PromoteAllScalars=true]),
+				
+				    #"Changed Date Types" = Table.TransformColumnTypes(#"Promoted Headers",{{"event_date", type date}, {"resolved_date", type date}}, "en-GB"),
+				    #"Changed Numerical Types" = Table.TransformColumnTypes(#"Changed Date Types",{{"estimated_loss", type number}}),
+				
+				    #"Added [days_to_resolve]" = Table.AddColumn(#"Changed Numerical Types", "days_to_resolve", each
+				        if [event_date] = null or [resolved_date] = null then null
+				        else Duration.Days([resolved_date] - [event_date]), Int64.Type),
+				
+				    #"Added [is_open_risk]" = Table.AddColumn(#"Added [days_to_resolve]", "is_open_risk", each
+				    if [status] = null then null
+				    else if [status] = "Resolved" then 0
+				    else 1, type text),
+				
+				    #"Merged with dim_risk_classify" = Table.NestedJoin(#"Added [is_open_risk]", {"risk_category", "severity"}, dim_risk_classify, {"risk_category", "severity"}, "dim_risk_classify", JoinKind.LeftOuter),
+				    #"Expanded dim_risk_classify" = Table.ExpandTableColumn(#"Merged with dim_risk_classify", "dim_risk_classify", {"risk_classify_id"}, {"risk_classify_id"}),
+				    #"Removed Classification Columns" = Table.RemoveColumns(#"Expanded dim_risk_classify",{"risk_category", "severity"}),
+				
+				    #"Merged with dim_risk_detail" = Table.NestedJoin(#"Removed Classification Columns", {"risk_type", "impact_area", "root_cause"}, dim_risk_detail, {"risk_type", "impact_area", "root_cause"}, "dim_risk_detail", JoinKind.LeftOuter),
+				    #"Expanded dim_risk_detail" = Table.ExpandTableColumn(#"Merged with dim_risk_detail", "dim_risk_detail", {"risk_detail_id"}, {"risk_detail_id"}),
+				    #"Removed Detail Columns" = Table.RemoveColumns(#"Expanded dim_risk_detail",{"risk_type", "impact_area", "root_cause"}),
+				
+				    #"Merged with dim_risk_resolution" = Table.NestedJoin(#"Removed Detail Columns", {"status", "is_open_risk", "resolution_action"}, dim_risk_resolution, {"status", "is_open_risk", "resolution_action"}, "dim_risk_resolution", JoinKind.LeftOuter),
+				    #"Expanded dim_risk_resolution" = Table.ExpandTableColumn(#"Merged with dim_risk_resolution", "dim_risk_resolution", {"risk_resulotion_id"}, {"risk_resulotion_id"}),
+				    #"Removed Resolution Columns" = Table.RemoveColumns(#"Expanded dim_risk_resolution",{"status", "is_open_risk", "resolution_action"}),
+				    #"Merged with fact_shipment" = Table.NestedJoin(#"Removed Resolution Columns", {"shipment_id"}, fact_shipment, {"shipment_id"}, "fact_shipment", JoinKind.LeftOuter),
+				    #"Expanded fact_shipment dims" = Table.ExpandTableColumn(#"Merged with fact_shipment", "fact_shipment", {"ship_track_id", "ship_junk_id"}, {"fact_shipment.ship_track_id", "fact_shipment.ship_junk_id"}),
+				    #"Renamed shipment dim IDs" = Table.RenameColumns(#"Expanded fact_shipment dims",{{"fact_shipment.ship_track_id", "ship_track_id"}, {"fact_shipment.ship_junk_id", "ship_junk_id"}}),
+				
+				    #"Convert Currency Columns" = Table.TransformColumns(#"Renamed shipment dim IDs",{{"estimated_loss", each if _ = null then null else Number.Round(_ / 88.2, 2), type number}}),
+				    Reorder = Table.ReorderColumns(#"Convert Currency Columns",{"risk_event_id", "shipment_id", "warehouse_id", "supplier_id", "product_id", "risk_classify_id", "risk_detail_id", "risk_resulotion_id", "ship_junk_id", "ship_track_id", "event_date", "resolved_date", "days_to_resolve", "estimated_loss"})
+				in
+				    Reorder
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

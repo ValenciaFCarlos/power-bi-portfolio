@@ -1,0 +1,56 @@
+table dim_orders_junk
+	lineageTag: b6857099-1c9a-4f45-b4cd-279e5781c014
+
+	column order_status
+		dataType: string
+		lineageTag: 4e74ad72-4fe6-4075-b35d-c0b765c89c21
+		summarizeBy: none
+		sourceColumn: order_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_method
+		dataType: string
+		lineageTag: 8f3ddfa6-be3b-42c6-81c5-dcc9c474150e
+		summarizeBy: none
+		sourceColumn: payment_method
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_status
+		dataType: string
+		lineageTag: 9e686b8c-e792-41bf-a3b7-6511d6e9a218
+		summarizeBy: none
+		sourceColumn: payment_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column orders_junk_id
+		dataType: string
+		lineageTag: df33cf14-fff7-4b8a-8e04-ba8828d288bc
+		summarizeBy: none
+		sourceColumn: orders_junk_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_orders_junk = m
+		mode: import
+		queryGroup: Sales&Orders
+		source =
+				let
+				    Source = Folder.Files(RutaDatos),
+				    #"orders.csv" = Source{[#"Folder Path"=RutaDatos,Name="orders.csv"]}[Content],
+				    #"Imported CSV" = Csv.Document(#"orders.csv",[Delimiter=",", Columns=13, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Imported CSV", [PromoteAllScalars=true]),
+				    #"Kept Required Columns" = Table.SelectColumns(#"Promoted Headers",{"order_status", "payment_method", "payment_status"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Kept Required Columns"),
+				    #"Added [orders_junk_id]" = Table.AddIndexColumn(#"Removed Duplicates", "orders_junk_id", 1, 1, Int64.Type),
+				    #"Changed [orders_junk_id] Type" = Table.TransformColumnTypes(#"Added [orders_junk_id]",{{"orders_junk_id", type text}}),
+				    Reorder = Table.ReorderColumns(#"Changed [orders_junk_id] Type",{"orders_junk_id", "order_status", "payment_method", "payment_status"})
+				in
+				    Reorder
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

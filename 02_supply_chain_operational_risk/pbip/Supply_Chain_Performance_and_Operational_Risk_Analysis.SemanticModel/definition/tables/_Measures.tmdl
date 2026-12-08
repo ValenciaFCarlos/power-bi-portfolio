@@ -1,0 +1,447 @@
+table _Measures
+	lineageTag: 2af6184d-02b4-4984-84f7-26d68e5c669d
+
+	measure 'Total Orders' = DISTINCTCOUNT(fact_order_items[order_id])
+		formatString: 0
+		displayFolder: 1. Sales & Orders
+		lineageTag: 233c4a54-d90c-4419-b74a-910118cd959a
+
+	measure 'AVG Paid Order Value' = DIVIDE([Total Sales],[Paid Orders])
+		formatString: \$#,0.0;(\$#,0.0);\$#,0.0
+		displayFolder: 1. Sales & Orders
+		lineageTag: be6a0d5c-da65-46de-b24a-85ea6855f6d6
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Total Cost' = ```
+			
+			CALCULATE(
+			    SUMX(
+			        fact_order_items, 
+			        fact_order_items[quantity] * RELATED(dim_products[cost_price])
+			    ),
+			    dim_orders_junk[payment_status] = "paid"
+			)
+			```
+		formatString: \$#,0.0;(\$#,0.0);\$#,0.0
+		isHidden
+		displayFolder: Sales & Orders
+		lineageTag: 8fe2c2b8-fb43-427f-8167-d52c5bd09540
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Gross Profit' = [Total Sales]-[Total Cost]
+		formatString: \$#,0.0;(\$#,0.0);\$#,0.0
+		displayFolder: 1. Sales & Orders
+		lineageTag: 504d65a3-fd8f-4886-9d6f-e7e0a8484206
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Total Sales' =
+			
+			CALCULATE(
+			    SUM(fact_order_items[net_line_total]), dim_orders_junk[payment_status] = "paid"
+			)
+		formatString: \$#,0.0;(\$#,0.0);\$#,0.0
+		displayFolder: 1. Sales & Orders
+		lineageTag: 6be10467-78f6-4d25-b40e-70d4eec7788b
+
+	measure 'Profit Margin %' = DIVIDE([Gross Profit],[Total Sales])
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 1. Sales & Orders
+		lineageTag: d6d1b937-55aa-406f-894f-6a2af7371deb
+
+	measure 'Last Month Sales' =
+			
+			CALCULATE(
+			    [Total Sales],
+			    PREVIOUSMONTH(Dim_Date[Date])
+			)
+		isHidden
+		displayFolder: Sales & Orders
+		lineageTag: c31c999c-980c-428c-8670-e67d507c7fd5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Sales MoM %' =
+			
+			VAR Prev = [Last Month Sales]
+			RETURN IF([Month Check] && NOT ISBLANK(Prev), DIVIDE([Total Sales] - Prev, Prev))
+		isHidden
+		displayFolder: Sales & Orders
+		lineageTag: cb56d444-bbb3-4de5-a01f-f3288a6ccc87
+
+		formatStringDefinition = "▲ 0.0%;▼ -0.0%;0.0%"
+
+	measure 'Last Month Profit' = CALCULATE([Gross Profit], PREVIOUSMONTH(Dim_Date[Date]))
+		isHidden
+		displayFolder: Sales & Orders
+		lineageTag: f227e2d6-6664-4696-aa9b-782b57c458f5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Gross Profit MoM %' =
+			
+			VAR Prev = [Last Month Profit]
+			RETURN IF([Month Check] && NOT ISBLANK(Prev), DIVIDE([Gross Profit] - Prev, Prev))
+		isHidden
+		displayFolder: Sales & Orders
+		lineageTag: 7996a8a1-d9ae-43a9-ba73-4d2c071534d6
+
+		formatStringDefinition = "▲ 0.0%;▼ -0.0%;0.0%"
+
+	measure 'AVG Supplier Rating' = AVERAGE(dim_suppliers[supplier_rating])
+		formatString: 0.0
+		displayFolder: 2. Inventory & Suppliers
+		lineageTag: 7ab32337-90a0-41f5-bae4-c66085bb3cb1
+
+	measure 'AVG Supplier Lead Days' = AVERAGE(dim_suppliers[lead_time_days])
+		formatString: 0
+		displayFolder: 2. Inventory & Suppliers
+		lineageTag: e01d74e1-fdcf-44fb-8316-78b70d73ad7b
+
+		annotation PBI_FormatHint = {"isDecimal":true}
+
+	measure 'Total Shipments' = COUNTROWS(fact_shipment)
+		formatString: #,0
+		isHidden
+		displayFolder: Logistics & Risk
+		lineageTag: 3b1cd0e7-b0a6-4567-92a6-d14fff9f9e9c
+
+	measure 'Strict On-Time Delivery Rate %' =
+			
+			DIVIDE(
+			    CALCULATE(
+			        [Total Shipments],
+			        dim_shipment_tracking[is_on_time] = "Yes", dim_ship_junk[shipment_status] <> "Returned"
+			    ),
+			    CALCULATE(
+			        [Total Shipments],
+			        dim_shipment_tracking[is_on_time] IN {"Yes", "No"}, dim_ship_junk[shipment_status] <> "Returned"
+			    ),
+			    0
+			)
+		formatString: 0%;-0%;0%
+		displayFolder: 3. Logistics & Risk
+		lineageTag: e3420cba-3777-4919-8dfd-526876c1e739
+
+	measure 'Total Risk Events' = COUNTROWS(fact_risk_events)
+		formatString: 0
+		displayFolder: 3. Logistics & Risk
+		lineageTag: c9acdfb7-02bf-4587-8d36-83c884054c92
+
+	measure 'Total Estimated Loss' = SUM(fact_risk_events[estimated_loss])
+		formatString: \$#,0.0;(\$#,0.0);\$#,0.0
+		displayFolder: 3. Logistics & Risk
+		lineageTag: 9149b86e-2fe1-4f5c-a592-3d933714ce10
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Risk Response Rate %' =
+			
+			DIVIDE(
+			    CALCULATE(
+			        [Total Risk Events], dim_risk_resolution[status] IN {"Resolved","Mitigated"}
+			    ),
+			    CALCULATE(
+			        [Total Risk Events],
+			        REMOVEFILTERS(dim_risk_resolution[status])
+			    ),0
+			)
+		formatString: 0%;-0%;0%
+		displayFolder: 3. Logistics & Risk
+		lineageTag: 13a0eddf-e77a-4953-b278-2695a6d823e0
+
+	measure 'Paid Orders' =
+			
+			CALCULATE([Total Orders], dim_orders_junk[payment_status] = "paid" )
+		formatString: 0
+		displayFolder: 1. Sales & Orders
+		lineageTag: 3f17dac8-e19d-484b-a216-587a652d97ed
+
+	measure 'Month Check' =
+			
+			VAR MinD = MIN(Dim_Date[Date])
+			VAR MaxD = MAX(Dim_Date[Date])
+			RETURN EOMONTH(MinD, -1) = EOMONTH(MaxD, -1)
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		isHidden
+		displayFolder: Sales & Orders
+		lineageTag: 5cd38149-8232-445f-a661-5112fff4c593
+
+	measure 'Inventory Positions' = COUNTROWS(Fact_Inventory)
+		formatString: 0
+		isHidden
+		displayFolder: Inventory & Suppliers
+		lineageTag: 2500ab47-6516-4ee5-8bd1-d9ab655a7965
+
+	measure 'SKUs with Replenishment Risk' =
+			
+			CALCULATE(
+			    DISTINCTCOUNT(Fact_Inventory[product_id]),
+			    Fact_Inventory[Inventory_Status] IN {"Low Stock", "Out of Stock"}
+			)
+		formatString: 0.0
+		displayFolder: 2. Inventory & Suppliers
+		lineageTag: e263ed7f-cfd7-4bd7-8e98-a7874243511f
+
+	measure 'Replenishment Risk %' =
+			
+			DIVIDE(
+			    [Low-Out of Stock Positions],
+			    CALCULATE(
+			        [Inventory Positions], REMOVEFILTERS(Fact_Inventory[Inventory_Status])
+			    )
+			)
+		formatString: 0%;-0%;0%
+		displayFolder: 2. Inventory & Suppliers
+		lineageTag: 27a45116-72ac-4d23-9cbb-5a5a41ca178f
+
+	measure 'Total SKUs' = DISTINCTCOUNT(Fact_Inventory[product_id])
+		formatString: 0
+		displayFolder: 2. Inventory & Suppliers
+		lineageTag: d0ff2c3b-82e6-4eb1-aa1c-a7494be4804e
+
+	measure 'Unique Suppliers' = DISTINCTCOUNT(dim_suppliers[supplier_name])
+		formatString: 0
+		displayFolder: 2. Inventory & Suppliers
+		lineageTag: d6fdfcab-5c0d-4967-b812-e648951db5ad
+
+	measure 'Repeat Customer Rate %' =
+			
+			VAR CustomerOrders =
+			    ADDCOLUMNS(
+			        VALUES(dim_customers[customer_id]),
+			        "@PaidOrders", CALCULATE([Paid Orders])
+			    )
+			RETURN
+			    DIVIDE(
+			        COUNTROWS(FILTER(CustomerOrders, [@PaidOrders] > 1)), COUNTROWS(FILTER(CustomerOrders, [@PaidOrders] > 0)), 0
+			    )
+		formatString: 0%;-0%;0%
+		displayFolder: 1. Sales & Orders
+		lineageTag: 7d289f24-e598-4ccd-b0a7-9beba1cc68f2
+
+	measure 'Risk Events Share%' =
+			
+			DIVIDE(
+			    [Total Risk Events],
+			    CALCULATE(
+			        [Total Risk Events], REMOVEFILTERS(dim_risk_classify[severity])
+			    ),
+			    0
+			)
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: Logistics & Risk
+		lineageTag: e78751ee-a9c4-428d-b32b-cff0a6836e28
+
+	measure 'Estimated Loss Share %' =
+			
+			DIVIDE(
+			    [Total Estimated Loss],
+			    CALCULATE(
+			        [Total Estimated Loss],REMOVEFILTERS(dim_risk_classify[severity])),
+			    0
+			)
+		formatString: 0%;-0%;0%
+		displayFolder: 3. Logistics & Risk
+		lineageTag: 0c1b2892-5679-4aad-bf3e-024a5eb0c8d2
+
+	measure 'Low-Out of Stock Positions' =
+			
+			CALCULATE( [Inventory Positions], Fact_Inventory[Inventory_Status] IN {"Low Stock", "Out of Stock"}
+			)
+		formatString: 0
+		displayFolder: 2. Inventory & Suppliers
+		lineageTag: ea393088-5c8c-4133-871b-a1f62ba8ab5f
+
+	measure 'Active Risk Exposure' =
+			
+			CALCULATE(
+			    [Total Estimated Loss],
+			    KEEPFILTERS( dim_risk_resolution[status] IN {"Open", "Investigating"})
+			)
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 3. Logistics & Risk
+		lineageTag: 60bbf3d9-951a-402a-be79-c8f40b1a291f
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'On-Time Rate (1-day tolerance)' =
+			
+			DIVIDE(
+			    CALCULATE(
+			        [Total Shipments],
+			        fact_shipment[delay_days] <= 1,
+			        dim_shipment_tracking[is_on_time] IN {"Yes", "No"}, dim_ship_junk[shipment_status] <> "Returned"
+			    ),
+			    CALCULATE(
+			        [Total Shipments],
+			        dim_shipment_tracking[is_on_time] IN {"Yes", "No"}, dim_ship_junk[shipment_status] <> "Returned"
+			    ),
+			    0
+			)
+		formatString: 0%;-0%;0%
+		isHidden
+		displayFolder: Logistics & Risk
+		lineageTag: 19c6d7d4-4e5e-436c-bfde-c74ac1d6bf58
+
+	measure 'Estimated Loss Per Shipment' = ```
+			DIVIDE([Total Estimated Loss],[Total Shipments]) 
+			```
+		formatString: \$#,0.0;(\$#,0.0);\$#,0.0
+		isHidden
+		displayFolder: Logistics & Risk
+		lineageTag: a392d668-d41c-49da-9c97-0971b889bd61
+
+	measure 'Estimated Loss per Risk Event' =
+			
+			DIVIDE([Total Estimated Loss], [Total Risk Events], 0)
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 3. Logistics & Risk
+		lineageTag: b029b3fc-e97a-4521-ac51-86e3ca84aa8f
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Overstock Positions' =
+			
+			CALCULATE(
+			    [Inventory Positions],
+			    Fact_Inventory[Inventory_Status] = "Overstock"
+			)
+		formatString: 0
+		displayFolder: 2. Inventory & Suppliers
+		lineageTag: 9da33cd7-ff83-42d3-a430-6b769ac6f7bb
+
+	measure 'Overstock Risk %' =
+			
+			DIVIDE(
+			    [Overstock Positions],
+			    CALCULATE(
+			        [Inventory Positions],
+			        REMOVEFILTERS(Fact_Inventory[Inventory_Status])
+			    ),
+			    0
+			)
+		formatString: 0%;-0%;0%
+		displayFolder: 2. Inventory & Suppliers
+		lineageTag: 94cf4569-01b7-4108-afb4-20e7dc65d145
+
+	measure 'Supplier Net Margin %' = DIVIDE([Gross Profit], [Total Sales], 0)
+		formatString: 0.0%
+		displayFolder: 5. Rentabilidad
+		lineageTag: 399d866d-d74e-4baf-9bbd-46e511bf3667
+
+	measure 'Supplier Risk Loss' = [Total Estimated Loss]
+		formatString: \$#,0.0;(\$#,0.0);\$#,0.0
+		displayFolder: 5. Rentabilidad
+		lineageTag: d8d78110-4d75-4dd3-9c15-8c88b30bbfd9
+
+	measure 'Supplier Risk Loss % of Sales' = DIVIDE([Supplier Risk Loss], [Total Sales])
+		formatString: 0.0%
+		displayFolder: 5. Rentabilidad
+		lineageTag: b42ac8f8-5f29-42a8-8760-4e9045a99881
+
+	/// Value of available stock at cost, USD (dim_products[cost_price] is already converted to USD in Power Query). Relative comparisons only (bubble size, ranking): the dataset's stock value (~$2.19B) is out of proportion to sales.
+	measure 'Inventory Value' = SUMX(fact_inventory, fact_inventory[available_stock] * RELATED(dim_products[cost_price]))
+		formatString: \$#,0
+		displayFolder: 2. Inventario
+		lineageTag: 6c1f6f0e-3b0a-4d8e-9a51-7f2b8c4e1d23
+
+	/// Inventory positions (product x warehouse) in Low Stock or Out of Stock. Same as Low-Out of Stock Positions, with thousands separator.
+	measure 'Positions at Risk' = [Low-Out of Stock Positions]
+		formatString: #,0
+		displayFolder: 2. Inventory & Suppliers
+		lineageTag: e1f9dc6b-e365-4fe5-9b81-6946d990e0b1
+
+	/// Replenishment Risk % shown with one decimal. Display only.
+	measure 'Replenishment Risk % (1 dp)' = [Replenishment Risk %]
+		formatString: 0.0%
+		displayFolder: 2. Inventory & Suppliers
+		lineageTag: 750d43a0-a95e-4b97-a177-c30800b1674e
+
+	/// Estimated loss of risk events with risk_type = Stockout; by warehouse through fact_risk_events[warehouse_id].
+	measure 'Stockout Loss' = CALCULATE([Total Estimated Loss], KEEPFILTERS(dim_risk_detail[risk_type] = "Stockout"))
+		formatString: \$#,0.0;(\$#,0.0);\$#,0.0
+		displayFolder: 3. Logistics & Risk
+		lineageTag: 8db918d8-431c-406a-815b-702942d3876b
+
+	/// Share of inventory positions in the current Inventory_Status over all statuses. Display only.
+	measure 'Inventory Status Share %' = DIVIDE([Inventory Positions], CALCULATE([Inventory Positions], REMOVEFILTERS(fact_inventory[Inventory_Status])))
+		formatString: 0.0%
+		displayFolder: 2. Inventory & Suppliers
+		lineageTag: 552eb6fe-aa32-431e-ba0c-fbac3f7d5e38
+
+	/// Text line with the share of inventory positions by status (respects page filters), e.g. "Network stock mix: Overstock 52.1% · In Stock 40.7% · Low 7.1% · Out 0.05%". Shares under 0.1% get two decimals. Display only.
+	measure 'Network Stock Mix Label' =
+			VAR o = COALESCE(CALCULATE([Inventory Status Share %], fact_inventory[Inventory_Status] = "Overstock"), 0)
+			VAR i = COALESCE(CALCULATE([Inventory Status Share %], fact_inventory[Inventory_Status] = "In Stock"), 0)
+			VAR l = COALESCE(CALCULATE([Inventory Status Share %], fact_inventory[Inventory_Status] = "Low Stock"), 0)
+			VAR u = COALESCE(CALCULATE([Inventory Status Share %], fact_inventory[Inventory_Status] = "Out of Stock"), 0)
+			VAR sep = " " & UNICHAR(183) & " "
+			RETURN
+			    "Network stock mix: Overstock " & IF(o > 0 && o < 0.001, FORMAT(o, "0.00%", "en-US"), FORMAT(o, "0.0%", "en-US"))
+			    & sep & "In Stock " & IF(i > 0 && i < 0.001, FORMAT(i, "0.00%", "en-US"), FORMAT(i, "0.0%", "en-US"))
+			    & sep & "Low " & IF(l > 0 && l < 0.001, FORMAT(l, "0.00%", "en-US"), FORMAT(l, "0.0%", "en-US"))
+			    & sep & "Out " & IF(u > 0 && u < 0.001, FORMAT(u, "0.00%", "en-US"), FORMAT(u, "0.0%", "en-US"))
+		displayFolder: 2. Inventory & Suppliers
+		lineageTag: 3f6a2c1e-8b47-4d0a-9e25-71c4d8b9f0a6
+
+	/// Key finding 1 (Notes & Findings): share of risk events with severity Critical or High vs their share of Total Estimated Loss, as text "events% / loss%". Display only.
+	measure 'NF Finding 1 Severity' =
+			VAR e = DIVIDE ( CALCULATE ( [Total Risk Events], dim_risk_classify[severity] IN { "Critical", "High" } ), CALCULATE ( [Total Risk Events], REMOVEFILTERS ( dim_risk_classify[severity] ) ) )
+			VAR l = DIVIDE ( CALCULATE ( [Total Estimated Loss], dim_risk_classify[severity] IN { "Critical", "High" } ), CALCULATE ( [Total Estimated Loss], REMOVEFILTERS ( dim_risk_classify[severity] ) ) )
+			RETURN FORMAT ( e, "0%", "en-US" ) & " / " & FORMAT ( l, "0%", "en-US" )
+		displayFolder: 6. Notes & Findings
+		lineageTag: f45d3286-af53-4416-844e-31c5f873f475
+
+	/// Key finding 2 (Notes & Findings): High + Top discount segments (discount_percent > 10) as share of Total Sales vs share of Gross Profit, as text "sales% / profit%". Paid orders only (inherits Total Sales and Total Cost). Display only.
+	measure 'NF Finding 2 Discount' =
+			VAR s = DIVIDE ( CALCULATE ( [Total Sales], fact_order_items[discount_segment] IN { "High", "Top" } ), CALCULATE ( [Total Sales], REMOVEFILTERS ( fact_order_items[discount_segment] ) ) )
+			VAR g = DIVIDE ( CALCULATE ( [Gross Profit], fact_order_items[discount_segment] IN { "High", "Top" } ), CALCULATE ( [Gross Profit], REMOVEFILTERS ( fact_order_items[discount_segment] ) ) )
+			RETURN FORMAT ( s, "0%", "en-US" ) & " / " & FORMAT ( g, "0%", "en-US" )
+		displayFolder: 6. Notes & Findings
+		lineageTag: 501d3399-7ac0-4321-9655-b298470ad385
+
+	/// Key finding 3 (Notes & Findings): late shipments under the strict rule (is_on_time = No) vs shipments with source status Delayed, both over shipments with is_on_time Yes/No excluding Returned (same base as Strict On-Time Delivery Rate %), as text "strict% / delayed%". Display only.
+	measure 'NF Finding 3 Late' =
+			VAR b = CALCULATE ( [Total Shipments], dim_shipment_tracking[is_on_time] IN { "Yes", "No" }, dim_ship_junk[shipment_status] <> "Returned" )
+			VAR lt = CALCULATE ( [Total Shipments], dim_shipment_tracking[is_on_time] = "No", dim_ship_junk[shipment_status] <> "Returned" )
+			VAR dl = CALCULATE ( [Total Shipments], dim_shipment_tracking[is_on_time] IN { "Yes", "No" }, dim_ship_junk[shipment_status] = "Delayed" )
+			RETURN FORMAT ( DIVIDE ( lt, b ), "0%", "en-US" ) & " / " & FORMAT ( DIVIDE ( dl, b ), "0%", "en-US" )
+		displayFolder: 6. Notes & Findings
+		lineageTag: f1bdf2e0-0409-4903-954a-1922e1e2e7ab
+
+	/// Key finding 4 (Notes & Findings): Overstock Risk % as text with one decimal. Display only.
+	measure 'NF Finding 4 Overstock' = FORMAT ( [Overstock Risk %], "0.0%", "en-US" )
+		displayFolder: 6. Notes & Findings
+		lineageTag: 2c4b3611-4e43-4a06-bd12-93327f23826c
+
+	/// Key finding 5 (Notes & Findings): supplier with the highest Supplier Risk Loss % of Sales and its value, as text "name pct". Suppliers without sales are ignored. Display only.
+	measure 'NF Finding 5 Supplier' =
+			VAR t = TOPN ( 1, FILTER ( VALUES ( dim_suppliers[supplier_name] ), NOT ISBLANK ( [Supplier Risk Loss % of Sales] ) ), [Supplier Risk Loss % of Sales], DESC )
+			VAR n = MAXX ( t, TRIM ( dim_suppliers[supplier_name] ) )
+			VAR p = MAXX ( t, [Supplier Risk Loss % of Sales] )
+			RETURN n & " " & FORMAT ( p, "0.0%", "en-US" )
+		displayFolder: 6. Notes & Findings
+		lineageTag: 5628ebe6-aa7f-4ca0-b285-50aa923c1e21
+
+	column Column
+		isHidden
+		formatString: 0
+		lineageTag: dac01cf1-e271-4de5-a9c6-74775498adda
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Column]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = calculated
+		mode: import
+		source = Row("Column", BLANK())
+
+	annotation PBI_Id = 90ac3a70c6a043ea984620c5182c4344
+
+	annotation 436ba87b-9c83-4389-a31b-ebd06a36be98 = {"Expression":""}
+

@@ -1,0 +1,51 @@
+table dim_risk_classify
+	lineageTag: 454bf838-4b85-400a-8aa2-5296fe820f9a
+
+	column risk_category
+		dataType: string
+		lineageTag: 83af25dd-2628-46ed-a9ac-afd3e79442de
+		summarizeBy: none
+		sourceColumn: risk_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column severity
+		dataType: string
+		lineageTag: 672aa728-32cf-4903-b27b-21ec65200a11
+		summarizeBy: none
+		sourceColumn: severity
+
+		annotation SummarizationSetBy = Automatic
+
+	column risk_classify_id
+		dataType: string
+		lineageTag: c4ef1715-a955-45d4-a8a8-d3c40886b804
+		summarizeBy: none
+		sourceColumn: risk_classify_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_risk_classify = m
+		mode: import
+		queryGroup: Logistics&Risk
+		source =
+				let
+				    Source = Folder.Files(RutaDatos),
+				    #"risk_events.csv" = Source{[#"Folder Path"=RutaDatos,Name="risk_events.csv"]}[Content],
+				    #"Imported CSV" = Csv.Document(#"risk_events.csv",[Delimiter=",", Columns=15, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Imported CSV", [PromoteAllScalars=true]),
+				
+				    #"Selected Classification Columns" = Table.SelectColumns(#"Promoted Headers",{"risk_category", "severity"}),
+				    #"Changed Data Types" = Table.TransformColumnTypes(#"Selected Classification Columns",{{"risk_category", type text}, {"severity", type text}}),
+				    #"Removed Duplicates" = Table.Distinct(#"Changed Data Types"),
+				    #"Sorted Rows" = Table.Sort(#"Removed Duplicates",{{"risk_category", Order.Ascending}, {"severity", Order.Ascending}}),
+				    #"Added [risk_classify_id]" = Table.AddIndexColumn(#"Sorted Rows", "risk_classify_id", 1, 1, Int64.Type),
+				    #"Changed [risk_classify_id] Type" = Table.TransformColumnTypes(#"Added [risk_classify_id]",{{"risk_classify_id", type text}}),
+				    Reorder = Table.ReorderColumns(#"Changed [risk_classify_id] Type",{"risk_classify_id", "risk_category", "severity"})
+				in
+				    Reorder
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

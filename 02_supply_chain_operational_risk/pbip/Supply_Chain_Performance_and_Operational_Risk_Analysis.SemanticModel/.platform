@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Supply_Chain_Performance_and_Operational_Risk_Analysis"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "f29e390a-d91b-431f-a761-84fd095dc021"
+  }
+}

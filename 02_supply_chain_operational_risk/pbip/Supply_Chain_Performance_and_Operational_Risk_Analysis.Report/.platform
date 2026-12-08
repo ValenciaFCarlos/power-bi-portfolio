@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Supply_Chain_Performance_and_Operational_Risk_Analysis"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "f0ba2f4d-3fb4-4286-8abd-4daa8d7f3cb3"
+  }
+}

@@ -1,0 +1,98 @@
+table dim_suppliers
+	lineageTag: 1863e61b-a9dc-4b44-81d2-210f8cbfcece
+
+	column supplier_id
+		dataType: string
+		lineageTag: ef5d063b-56d1-41c4-bc49-5215cdad69c2
+		summarizeBy: none
+		sourceColumn: supplier_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column supplier_name
+		dataType: string
+		lineageTag: 8a052daa-fb3a-4f1e-87a6-6d28d7a06add
+		summarizeBy: none
+		sourceColumn: supplier_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column supplier_type
+		dataType: string
+		lineageTag: 51b95a63-7f92-4355-a6a1-0d7c7f751dc9
+		summarizeBy: none
+		sourceColumn: supplier_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: f0bec5d3-98cb-4f12-8b13-6564a07b3f8d
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column country
+		dataType: string
+		lineageTag: 69efbebf-d7e2-4f40-a6c4-9f9b4ee5155e
+		summarizeBy: none
+		sourceColumn: country
+
+		annotation SummarizationSetBy = Automatic
+
+	column supplier_rating
+		dataType: double
+		lineageTag: a6b07505-7deb-4512-8578-fa5b1db0694f
+		summarizeBy: none
+		sourceColumn: supplier_rating
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column lead_time_days
+		dataType: double
+		lineageTag: 9b7e2712-b49f-4078-b27a-4b24a534cded
+		summarizeBy: none
+		sourceColumn: lead_time_days
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column status
+		dataType: string
+		lineageTag: 00c1f160-058e-47de-83e8-5fa0cc03e1aa
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column supplier_category
+		dataType: string
+		lineageTag: bd975802-10a2-457d-bf56-88a7096035e5
+		summarizeBy: none
+		sourceColumn: supplier_category
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_suppliers = m
+		mode: import
+		queryGroup: Inventory&Warehouses
+		source =
+				let
+				    Source = Folder.Files(RutaDatos),
+				    #"suppliers.csv" = Source{[#"Folder Path"=RutaDatos,Name="suppliers.csv"]}[Content],
+				    #"Imported CSV" = Csv.Document(#"suppliers.csv",[Delimiter=",", Columns=12, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Imported CSV", [PromoteAllScalars=true]),
+				    #"Removed unused Columns" = Table.RemoveColumns(#"Promoted Headers",{"contact_person", "email", "contact_number"}),
+				    #"Changed Multiple Data Types" = Table.TransformColumnTypes(#"Removed unused Columns",{{"supplier_rating", type number}, {"lead_time_days", type number}}),
+				    Reorder = Table.ReorderColumns(#"Changed Multiple Data Types",{"supplier_id", "supplier_name", "supplier_category", "supplier_type", "city", "country", "supplier_rating", "lead_time_days", "status"})
+				in
+				    Reorder
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

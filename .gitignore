@@ -4,6 +4,9 @@
 *.xls
 *.xlsm
 
+# Exception: public datasets redistributed with their license
+!02_supply_chain_operational_risk/datos/*.csv
+
 # Power BI files and local caches
 *.pbix
 *.pbit

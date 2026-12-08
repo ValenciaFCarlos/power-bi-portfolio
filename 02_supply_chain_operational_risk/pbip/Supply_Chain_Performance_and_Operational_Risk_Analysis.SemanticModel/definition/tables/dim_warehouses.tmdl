@@ -1,0 +1,52 @@
+table dim_warehouses
+	lineageTag: bfdd9fef-0507-4eb5-ae81-5ca662d2ba1a
+
+	column warehouse_id
+		dataType: string
+		lineageTag: 0f6e93ec-f6de-4c3e-a797-d5fedc7fdca5
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: 751f9c7c-a7a2-47fc-a5d5-b91d0079ee59
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column state
+		dataType: string
+		lineageTag: a704c5de-9a6f-435c-af7c-224267e7216d
+		summarizeBy: none
+		sourceColumn: state
+
+		annotation SummarizationSetBy = Automatic
+
+	column warehouse_type
+		dataType: string
+		lineageTag: 63cbb190-410a-4c19-83da-7b350fa8de6b
+		summarizeBy: none
+		sourceColumn: warehouse_type
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_warehouses = m
+		mode: import
+		queryGroup: Inventory&Warehouses
+		source =
+				let
+				    Source = Folder.Files(RutaDatos),
+				    #"warehouses.csv" = Source{[#"Folder Path"=RutaDatos,Name="warehouses.csv"]}[Content],
+				    #"Imported CSV" = Csv.Document(#"warehouses.csv",[Delimiter=",", Columns=10, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Imported CSV", [PromoteAllScalars=true]),
+				    #"Removed unused Columns" = Table.RemoveColumns(#"Promoted Headers",{"country", "status", "warehouse_name", "storage_capacity", "manager_name", "contact_number"})
+				in
+				    #"Removed unused Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,61 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		fastCombine
+		legacyRedirects
+		returnErrorValuesAsNull
+
+queryGroup 'Transform File from Dataset'
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup 'Transform File from Dataset\Helper Queries'
+
+	annotation PBI_QueryGroupOrder = 0
+
+queryGroup Sales&Orders
+
+	annotation PBI_QueryGroupOrder = 2
+
+queryGroup Inventory&Warehouses
+
+	annotation PBI_QueryGroupOrder = 3
+
+queryGroup Logistics&Risk
+
+	annotation PBI_QueryGroupOrder = 4
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["Parameter1","Transform Sample File","Sample File","Transform File","dim_customers","fact_inventory","fact_orders","fact_order_items","dim_products","fact_risk_events","fact_shipment","dim_suppliers","dim_warehouses","dim_orders_junk","dim_categories","dim_shipment_tracking","dim_risk_classify","dim_ship_junk","dim_risk_detail","dim_risk_resolution","fact_shipping_risk","RutaDatos"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table dim_customers
+ref table fact_inventory
+ref table fact_orders
+ref table fact_order_items
+ref table dim_products
+ref table fact_risk_events
+ref table fact_shipment
+ref table dim_suppliers
+ref table dim_warehouses
+ref table DateTableTemplate_924f9bdc-cf6c-401c-840b-258942c5a3dc
+ref table LocalDateTable_586d9b3b-a297-4a66-b42d-21853c9dcb86
+ref table LocalDateTable_67c4efd2-3cad-4748-b0f1-5097eb7edf01
+ref table LocalDateTable_e211698e-31f0-4e3b-aacd-3868c7958f44
+ref table LocalDateTable_dce257c9-1628-44fc-a937-ad046c9090fd
+ref table dim_orders_junk
+ref table dim_shipment_tracking
+ref table dim_risk_classify
+ref table dim_ship_junk
+ref table dim_risk_detail
+ref table dim_risk_resolution
+ref table dim_date
+ref table _Measures
+ref table LocalDateTable_ba288be8-b423-452e-a0b1-39a15b47adbd
+
+ref cultureInfo en-US
+

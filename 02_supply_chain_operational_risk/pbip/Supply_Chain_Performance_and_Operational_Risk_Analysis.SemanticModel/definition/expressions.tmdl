@@ -1,0 +1,82 @@
+expression Parameter1 = #"Sample File" meta [IsParameterQuery=true, BinaryIdentifier=#"Sample File", Type="Binary", IsParameterQueryRequired=true]
+	lineageTag: 87e609c0-29bb-473e-b91e-4eeca77a0d06
+	queryGroup: 'Transform File from Dataset\Helper Queries'
+
+	annotation PBI_ResultType = Exception
+
+	annotation PBI_NavigationStepName = Navigation
+
+expression 'Transform Sample File' =
+		let
+		    Source = Csv.Document(Parameter1,[Delimiter=",", Columns=4, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+		    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true])
+		in
+		    #"Promoted Headers"
+	lineageTag: eb125e65-d2b8-4dfb-af9e-681f3bcf0944
+	queryGroup: 'Transform File from Dataset'
+
+	annotation PBI_ResultType = Table
+
+expression 'Sample File' =
+		let
+		    Source = Folder.Files(RutaDatos),
+		    Navigation1 = Source{0}[Content]
+		in
+		    Navigation1
+	lineageTag: 13d2ac3f-e170-4980-a118-32ef7b334948
+	queryGroup: 'Transform File from Dataset\Helper Queries'
+
+	annotation PBI_ResultType = Binary
+
+	annotation PBI_NavigationStepName = Navigation
+
+expression 'Transform File' =
+		let
+		    Origen = (Parameter1 as binary) => let
+		    Source = Csv.Document(Parameter1,[Delimiter=",", Columns=4, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+		    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true])
+		in
+		    #"Promoted Headers"
+		in
+		    Origen
+	mAttributes: [ FunctionQueryBinding = "{""exemplarFormulaName"":""Transform Sample File""}" ]
+	lineageTag: 33e2f68b-3879-4819-bea6-4f127605fc80
+	queryGroup: 'Transform File from Dataset\Helper Queries'
+
+	annotation PBI_ResultType = Function
+
+expression dim_categories =
+		let
+		    Source = Folder.Files(RutaDatos),
+		    #"categories.csv" = Source{[#"Folder Path"=RutaDatos,Name="categories.csv"]}[Content],
+		    #"Imported CSV" = Csv.Document(#"categories.csv",[Delimiter=",", Columns=4, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Imported CSV", [PromoteAllScalars=true])
+		in
+		    #"Promoted Headers"
+	lineageTag: 84132837-d618-4277-8a5d-2961296ca351
+	queryGroup: Sales&Orders
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression fact_shipping_risk =
+		let
+		    Source = Folder.Files(RutaDatos),
+		    #"shipping_risk.csv" = Source{[#"Folder Path"=RutaDatos,Name="shipping_risk.csv"]}[Content],
+		    #"Imported CSV" = Csv.Document(#"shipping_risk.csv",[Delimiter=",", Columns=8, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+		    #"Promoted Headers" = Table.PromoteHeaders(#"Imported CSV", [PromoteAllScalars=true])
+		in
+		    #"Promoted Headers"
+	lineageTag: 16c600dd-26dd-4302-b94b-3f09bada64f2
+	queryGroup: Logistics&Risk
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression RutaDatos = "C:\power-bi-portfolio\02_supply_chain_operational_risk\datos\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: c2505e2b-c35f-4334-8a91-2a6d5ef23be9
+
+	annotation PBI_ResultType = Text
+
