@@ -8,6 +8,9 @@ A ten-page Power BI report for sales managers of a fictional Indian retailer ("I
 
 Data covers 2025-01-01 to 2026-08-31 (8,356 order rows). Sep–Dec 2026 appears only as a forecast or plan, never as actual sales.
 
+![Uploading image.png…]()
+
+
 ## Business questions it answers
 
 1. How much have we sold in the selected year and month, and how are we doing against target?
