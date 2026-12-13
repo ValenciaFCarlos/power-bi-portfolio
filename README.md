@@ -9,8 +9,8 @@ My work focuses on DAX, data modeling (star schemas) and clear, decision-oriente
 <table>
 <tr>
 <td width="33%" valign="top">
-<a href="01_india_sales_dashboard/"><img src="01_india_sales_dashboard/screenshots/00_cover.jpg" alt="India Sales Performance Dashboard"></a>
-<h3><a href="01_india_sales_dashboard/">India Sales Performance</a></h3>
+<a href="01_india_sales_dashboard/"><img src="01_india_sales_dashboard/screenshots/00_cover.jpg" alt="India's Verkstore Executive Board"></a>
+<h3><a href="01_india_sales_dashboard/">India's Verkstore Executive Board</a></h3>
 Sales vs target for a fictional Indian retailer, by month, region and product. <em>Sample data.</em>
 </td>
 <td width="33%" valign="top">

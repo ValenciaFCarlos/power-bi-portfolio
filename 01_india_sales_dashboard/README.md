@@ -1,4 +1,4 @@
-# India Verkstore – Sales vs Target Dashboard (Power BI)
+# India's Verkstore Executive Board
 
 > **SAMPLE DATA, not the real results of any company.** 2026 is derived from 2025 (a reordered copy of Jan–Aug 2025), so year-over-year (YoY) comparisons are not interpretable as business change. The FX rate is fixed and comes from a third-party page (not verified). The terms of use of the data source have not been verified. The cover image is AI-generated.
 
