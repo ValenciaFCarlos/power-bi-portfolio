@@ -1,0 +1,52 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "c46d4fb3c5b3b9e2b149",
+  "position": {
+    "x": 166.66666666666666,
+    "y": 1013.3333333333334,
+    "z": 10000,
+    "height": 45.333333333333336,
+    "width": 1724,
+    "tabOrder": 10000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Synthetic data (Maven Analytics practice dataset). Inactive customer: has purchases and the last purchase is earlier than the reference date minus the inactivity threshold. Customer counts are in units; % inactive is over customers with purchases.",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "11pt",
+                      "color": "#8a9bb8"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "center"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Revenue at risk: total historical revenue of inactive customers, in USD; the KPI card shows USD millions (M), the chart and tables show full value (no scale abbreviation). Retention: share of prior-year customers who buy again in the year; the latest year is partial.",
+                    "textStyle": {
+                      "fontFamily": "Segoe UI",
+                      "fontSize": "11pt",
+                      "color": "#8a9bb8"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "center"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

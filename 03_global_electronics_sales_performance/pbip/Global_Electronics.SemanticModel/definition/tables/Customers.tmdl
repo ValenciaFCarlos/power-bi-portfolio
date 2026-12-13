@@ -1,0 +1,176 @@
+table Customers
+	lineageTag: 30a652b3-75b1-424e-8b36-07082a6f93e0
+
+	column CustomerKey
+		dataType: string
+		lineageTag: af669ca9-8ca4-49e6-8d92-16504ec47954
+		summarizeBy: none
+		sourceColumn: CustomerKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Gender
+		dataType: string
+		lineageTag: c6be79fa-5128-4e6b-bdc4-0b7691668abb
+		summarizeBy: none
+		sourceColumn: Gender
+
+		annotation SummarizationSetBy = Automatic
+
+	column Name
+		dataType: string
+		lineageTag: db5bec31-349b-42a3-8769-a07b3ea49ae2
+		summarizeBy: none
+		sourceColumn: Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: 0ea70a8e-4d7a-4e79-a8c7-df44a50d6038
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'State Code'
+		dataType: string
+		lineageTag: 9e242f13-1653-4696-9e8c-35d68f44c8c1
+		summarizeBy: none
+		sourceColumn: State Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column State
+		dataType: string
+		lineageTag: e0602890-880a-41c3-bd02-814b05aa4e71
+		summarizeBy: none
+		sourceColumn: State
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: 2464c0fa-e21a-4f1a-8497-dda445eafd4f
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: Country
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Continent
+		dataType: string
+		lineageTag: 0e942a6a-a8dd-4b4a-a7e4-4d679182a21f
+		summarizeBy: none
+		sourceColumn: Continent
+
+		annotation SummarizationSetBy = Automatic
+
+	column Birthday
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: b3b6d287-94b1-4eb6-905c-fc8ed11cec01
+		summarizeBy: none
+		sourceColumn: Birthday
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Zip Code'
+		dataType: string
+		lineageTag: d6fd421a-2ed5-4897-a251-b03d3570f75b
+		summarizeBy: none
+		sourceColumn: Zip Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column Age =
+			
+			VAR RefDate = MAX ( Sales[Order Date] )
+			RETURN
+			    INT ( YEARFRAC ( Customers[Birthday], RefDate ) )
+		formatString: 0
+		lineageTag: 88fcc0e2-8f38-4851-acb2-d985421f939b
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Age Group' =
+			
+			SWITCH (
+			    TRUE (),
+			    Customers[Age] < 25, "18–24",
+			    Customers[Age] < 35, "25–34",
+			    Customers[Age] < 45, "35–44",
+			    Customers[Age] < 55, "45–54",
+			    Customers[Age] < 65, "55–64",
+			    "65+"
+			)
+		lineageTag: 96547592-941a-4bec-8d31-bcc0f8945aeb
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Age Group Order' =
+			
+			SWITCH (
+			    TRUE (),
+			    Customers[Age] < 25, 1,
+			    Customers[Age] < 35, 2,
+			    Customers[Age] < 45, 3,
+			    Customers[Age] < 55, 4,
+			    Customers[Age] < 65, 5,
+			    6
+			)
+		isHidden
+		formatString: 0
+		lineageTag: 37a84dea-158c-496f-8e96-19edfbf6e69e
+		summarizeBy: sum
+
+		changedProperty = SortByColumn
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Order Frequency' =
+			
+			VAR n = CALCULATE ( DISTINCTCOUNT ( Sales[Order Number] ) )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        n = 0, "No orders",
+			        n = 1, "1 order",
+			        n = 2, "2 orders",
+			        n = 3, "3 orders",
+			        "4+ orders"
+			    )
+		lineageTag: 690b0b43-0074-4b2d-8bce-befe038a0422
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Customers = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(RutaDatos & "Customers.csv"),[Delimiter=",", Columns=10, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Added Custom" = Table.AddColumn(#"Promoted Headers", "Zip Code Clean", each if List.Contains({"United States","Germany","France","Italy"}, [Country])
+				    then Text.PadStart(Text.From([Zip Code]), 5, "0")
+				else if [Country] = "Australia"
+				    then Text.PadStart(Text.From([Zip Code]), 4, "0")
+				else Text.From([Zip Code])),
+				    #"Removed Columns" = Table.RemoveColumns(#"Added Custom",{"Zip Code"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Removed Columns",{{"Zip Code Clean", "Zip Code"}}),
+				    #"Changed Type with Locale" = Table.TransformColumnTypes(#"Renamed Columns", {{"Birthday", type date}}, "en-US")
+				in
+				    #"Changed Type with Locale"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

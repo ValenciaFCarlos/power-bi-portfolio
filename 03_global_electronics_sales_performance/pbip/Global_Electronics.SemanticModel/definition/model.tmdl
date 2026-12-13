@@ -1,0 +1,26 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		fastCombine
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["Customers","Sales","Products","Stores","Exchange_Rates","_Measures","_Measures_","RutaDatos"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Customers
+ref table Sales
+ref table Products
+ref table Stores
+ref table Exchange_Rates
+ref table Date
+ref table _Measures_
+
+ref cultureInfo en-US
+

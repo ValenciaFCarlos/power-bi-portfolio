@@ -1,0 +1,115 @@
+table Products
+	lineageTag: dcd3bc1d-1371-4eb1-8e97-33e2a66a111e
+
+	column ProductKey
+		dataType: int64
+		formatString: 0
+		lineageTag: f8eb2f19-f78b-4b54-9129-034dda9feee6
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product Name'
+		dataType: string
+		lineageTag: 08862388-f102-4469-af24-490000567e39
+		summarizeBy: none
+		sourceColumn: Product Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Brand
+		dataType: string
+		lineageTag: 8584972b-14be-421f-ae62-7cc4efa62cf6
+		summarizeBy: none
+		sourceColumn: Brand
+
+		annotation SummarizationSetBy = Automatic
+
+	column Color
+		dataType: string
+		lineageTag: 40986e79-175b-48fc-a552-b73595767b45
+		summarizeBy: none
+		sourceColumn: Color
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Unit Cost USD'
+		dataType: double
+		lineageTag: 11e1a018-112e-4417-9df8-9215d1e6f40f
+		summarizeBy: none
+		sourceColumn: Unit Cost USD
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Unit Price USD'
+		dataType: double
+		lineageTag: dc38f5b6-7f2a-4482-a19d-cab6b9656bc4
+		summarizeBy: none
+		sourceColumn: Unit Price USD
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column SubcategoryKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1e94ad1e-e72b-4ff4-95e1-84d1279c6aa0
+		summarizeBy: none
+		sourceColumn: SubcategoryKey
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Subcategory
+		dataType: string
+		lineageTag: 940fda55-2a2d-4d87-8684-0b247714ccb3
+		summarizeBy: none
+		sourceColumn: Subcategory
+
+		annotation SummarizationSetBy = Automatic
+
+	column CategoryKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e9555003-d564-4821-b887-55c2d6e595ae
+		summarizeBy: none
+		sourceColumn: CategoryKey
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: 06a59423-86a6-42d0-aafc-f04f8f8d5143
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Products = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(RutaDatos & "Products.csv"),[Delimiter=",", Columns=10, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"ProductKey", Int64.Type}, {"Product Name", type text}, {"Brand", type text}, {"Color", type text}, {"Unit Cost USD", type text}, {"Unit Price USD", type text}, {"SubcategoryKey", Int64.Type}, {"Subcategory", type text}, {"CategoryKey", Int64.Type}, {"Category", type text}}),
+				    #"Replaced Value" = Table.ReplaceValue(#"Changed Type","$","",Replacer.ReplaceText,{"Unit Cost USD"}),
+				    #"Replaced Value1" = Table.ReplaceValue(#"Replaced Value","$","",Replacer.ReplaceText,{"Unit Price USD"}),
+				    #"Replaced Value2" = Table.ReplaceValue(#"Replaced Value1",",","",Replacer.ReplaceText,{"Unit Price USD"}),
+				    #"Replaced Value3" = Table.ReplaceValue(#"Replaced Value2",",","",Replacer.ReplaceText,{"Unit Cost USD"}),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Replaced Value3",{{"Unit Cost USD", type number}, {"Unit Price USD", type number}})
+				in
+				    #"Changed Type1"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

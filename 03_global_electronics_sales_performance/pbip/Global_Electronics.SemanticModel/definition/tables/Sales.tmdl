@@ -1,0 +1,132 @@
+table Sales
+	lineageTag: 53b4a07e-09cc-4360-b719-b044eb28785a
+
+	column 'Order Number'
+		dataType: string
+		lineageTag: cd0e1347-eeeb-43f2-8d19-e38a2e6d4c35
+		summarizeBy: none
+		sourceColumn: Order Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Line Item'
+		dataType: string
+		lineageTag: 0dc9ba6f-17fa-4e51-a977-e6cea2808c55
+		summarizeBy: none
+		sourceColumn: Line Item
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Order Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: a2c82d83-e840-40c0-abe3-9852b4badd36
+		summarizeBy: none
+		sourceColumn: Order Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Delivery Date'
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: cd67dcaa-e0c7-47c0-9c6c-2b468569d957
+		summarizeBy: none
+		sourceColumn: Delivery Date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column CustomerKey
+		dataType: string
+		isHidden
+		lineageTag: a55279ce-e81f-4d9d-8bfa-f2fab5b10af4
+		summarizeBy: none
+		sourceColumn: CustomerKey
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column StoreKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 319b7ac8-1a62-46cc-9d31-dfa3214d780f
+		summarizeBy: none
+		sourceColumn: StoreKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductKey
+		dataType: string
+		lineageTag: 814f7ce4-9232-4b78-88dc-3f67b5ba4f72
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: bf6666a2-6659-4c1d-a516-a3ffced1b621
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Currency Code'
+		dataType: string
+		isHidden
+		lineageTag: 2f7b0a04-2f79-4e93-8df5-76a350a71024
+		summarizeBy: none
+		sourceColumn: Currency Code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Delivery Days'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f5d96322-23e0-4bd9-8732-f86813dca7c2
+		summarizeBy: sum
+		sourceColumn: Delivery Days
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sales Channel'
+		dataType: string
+		lineageTag: e815cd21-7d06-4456-ab7d-5df0b1ac75d5
+		summarizeBy: none
+		sourceColumn: Sales Channel
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Sales = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(RutaDatos & "Sales.csv"),[Delimiter=",", Columns=9, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type with Locale" = Table.TransformColumnTypes(#"Promoted Headers", {{"Order Date", type date}}, "en-US"),
+				    #"Changed Type with Locale1" = Table.TransformColumnTypes(#"Changed Type with Locale", {{"Delivery Date", type date}}, "en-US"),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Changed Type with Locale1",{{"Quantity", Int64.Type}}),
+				    #"Added Custom" = Table.AddColumn(#"Changed Type", "Delivery Days", each Duration.Days([Delivery Date] - [Order Date])),
+				    #"Changed Type1" = Table.TransformColumnTypes(#"Added Custom",{{"StoreKey", Int64.Type}}),
+				    #"Added Custom1" = Table.AddColumn(#"Changed Type1", "Sales Channel", each if [StoreKey] = 0 then "Online" else "In-Store"),
+				    #"Changed Type2" = Table.TransformColumnTypes(#"Added Custom1",{{"Delivery Days", Int64.Type}})
+				in
+				    #"Changed Type2"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

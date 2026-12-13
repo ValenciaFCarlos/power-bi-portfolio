@@ -24,6 +24,13 @@ Sales, inventory, suppliers, warehouses and logistics risk, with every data rule
 Profitability, cash flow, debt and liquidity of Pemex, 2019-2025 plus preliminary 2026. <em>Public filings; separate repository.</em>
 </td>
 </tr>
+<tr>
+<td width="33%" valign="top">
+<a href="03_global_electronics_sales_performance/"><img src="03_global_electronics_sales_performance/screenshots/00_cover.png" alt="Global Electronics Sales Performance"></a>
+<h3><a href="03_global_electronics_sales_performance/">Global Electronics Sales Performance</a></h3>
+Sales, customers, products and delivery of a fictional electronics retailer, with a navigation cover page. <em>Synthetic data (Maven Analytics, Public Domain).</em>
+</td>
+</tr>
 </table>
 
 Each project folder has a README, `screenshots/` and `docs/`; when the data license allows it, also the Power BI project (`pbip/`) and its data (`datos/`). Ready-to-open `.pbix` files are attached to the releases, one tag per project (for example `supply-chain-v1.0`).
