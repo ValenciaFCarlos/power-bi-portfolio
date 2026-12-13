@@ -1,0 +1,302 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.3.0/schema.json",
+  "themeCollection": {
+    "baseTheme": {
+      "name": "Fluent2-CY26SU10",
+      "reportVersionAtImport": {
+        "visual": "2.14.0",
+        "report": "3.4.0",
+        "page": "2.3.1"
+      },
+      "type": "SharedResources"
+    },
+    "customTheme": {
+      "name": "Global_Electronics_Portfolio_Theme.json",
+      "reportVersionAtImport": {
+        "visual": "2.14.0",
+        "report": "3.4.0",
+        "page": "2.3.1"
+      },
+      "type": "RegisteredResources"
+    }
+  },
+  "objects": {
+    "section": [
+      {
+        "properties": {
+          "verticalAlignment": {
+            "expr": {
+              "Literal": {
+                "Value": "'Top'"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspacePane": [
+      {
+        "properties": {
+          "expanded": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "resourcePackages": [
+    {
+      "name": "SharedResources",
+      "type": "SharedResources",
+      "items": [
+        {
+          "name": "Fluent2-CY26SU10",
+          "path": "BaseThemes/Fluent2-CY26SU10.json",
+          "type": "BaseTheme"
+        }
+      ]
+    },
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "4ce236f9-98d6-49ed-9995-549bd77750804701896765.png",
+          "path": "4ce236f9-98d6-49ed-9995-549bd77750804701896765.png",
+          "type": "Image"
+        },
+        {
+          "name": "cover_bg_final_1920.png",
+          "path": "cover_bg_final_1920.png",
+          "type": "Image"
+        },
+        {
+          "name": "frames_ge_catalog_v6.svg",
+          "path": "frames_ge_catalog_v6.svg",
+          "type": "Image"
+        },
+        {
+          "name": "frames_ge_customers_v2.svg",
+          "path": "frames_ge_customers_v2.svg",
+          "type": "Image"
+        },
+        {
+          "name": "frames_ge_inactive_v5.svg",
+          "path": "frames_ge_inactive_v5.svg",
+          "type": "Image"
+        },
+        {
+          "name": "frames_ge_matrix_v5.svg",
+          "path": "frames_ge_matrix_v5.svg",
+          "type": "Image"
+        },
+        {
+          "name": "frames_ge_notes_v2.svg",
+          "path": "frames_ge_notes_v2.svg",
+          "type": "Image"
+        },
+        {
+          "name": "frames_ge_overview_v4.svg",
+          "path": "frames_ge_overview_v4.svg",
+          "type": "Image"
+        },
+        {
+          "name": "frames_ge_products_v2.svg",
+          "path": "frames_ge_products_v2.svg",
+          "type": "Image"
+        },
+        {
+          "name": "frames_ge_stores_v1.svg",
+          "path": "frames_ge_stores_v1.svg",
+          "type": "Image"
+        },
+        {
+          "name": "Global_Electronics_Portfolio_Theme.json",
+          "path": "Global_Electronics_Portfolio_Theme.json",
+          "type": "CustomTheme"
+        },
+        {
+          "name": "icon_cov_catalog.svg",
+          "path": "icon_cov_catalog.svg",
+          "type": "Image"
+        },
+        {
+          "name": "icon_cov_customers.svg",
+          "path": "icon_cov_customers.svg",
+          "type": "Image"
+        },
+        {
+          "name": "icon_cov_inactive.svg",
+          "path": "icon_cov_inactive.svg",
+          "type": "Image"
+        },
+        {
+          "name": "icon_cov_matrix.svg",
+          "path": "icon_cov_matrix.svg",
+          "type": "Image"
+        },
+        {
+          "name": "icon_cov_notes.svg",
+          "path": "icon_cov_notes.svg",
+          "type": "Image"
+        },
+        {
+          "name": "icon_cov_overview.svg",
+          "path": "icon_cov_overview.svg",
+          "type": "Image"
+        },
+        {
+          "name": "icon_cov_products.svg",
+          "path": "icon_cov_products.svg",
+          "type": "Image"
+        },
+        {
+          "name": "icon_cov_stores.svg",
+          "path": "icon_cov_stores.svg",
+          "type": "Image"
+        },
+        {
+          "name": "logo_valencia_carlos.png",
+          "path": "logo_valencia_carlos.png",
+          "type": "Image"
+        },
+        {
+          "name": "nav_ge_catalog_active_d.svg",
+          "path": "nav_ge_catalog_active_d.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_ge_catalog_d.svg",
+          "path": "nav_ge_catalog_d.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_ge_customers_active_d.svg",
+          "path": "nav_ge_customers_active_d.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_ge_customers_d.svg",
+          "path": "nav_ge_customers_d.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_ge_inactive_active_d.svg",
+          "path": "nav_ge_inactive_active_d.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_ge_inactive_d.svg",
+          "path": "nav_ge_inactive_d.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_ge_matrix_active_d2.svg",
+          "path": "nav_ge_matrix_active_d2.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_ge_matrix_d.svg",
+          "path": "nav_ge_matrix_d.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_ge_notes_active_d.svg",
+          "path": "nav_ge_notes_active_d.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_ge_notes_d.svg",
+          "path": "nav_ge_notes_d.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_ge_overview_active_d.svg",
+          "path": "nav_ge_overview_active_d.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_ge_overview_d.svg",
+          "path": "nav_ge_overview_d.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_ge_products_active_d.svg",
+          "path": "nav_ge_products_active_d.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_ge_products_d.svg",
+          "path": "nav_ge_products_d.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_ge_stores_active_d.svg",
+          "path": "nav_ge_stores_active_d.svg",
+          "type": "Image"
+        },
+        {
+          "name": "nav_ge_stores_d.svg",
+          "path": "nav_ge_stores_d.svg",
+          "type": "Image"
+        },
+        {
+          "name": "trend_ge_blue.svg",
+          "path": "trend_ge_blue.svg",
+          "type": "Image"
+        },
+        {
+          "name": "trend_ge_coral.svg",
+          "path": "trend_ge_coral.svg",
+          "type": "Image"
+        },
+        {
+          "name": "trend_ge_cyan.svg",
+          "path": "trend_ge_cyan.svg",
+          "type": "Image"
+        },
+        {
+          "name": "trend_ge_green.svg",
+          "path": "trend_ge_green.svg",
+          "type": "Image"
+        },
+        {
+          "name": "trend_ge_lime.svg",
+          "path": "trend_ge_lime.svg",
+          "type": "Image"
+        },
+        {
+          "name": "trend_ge_magenta.svg",
+          "path": "trend_ge_magenta.svg",
+          "type": "Image"
+        },
+        {
+          "name": "trend_ge_violet.svg",
+          "path": "trend_ge_violet.svg",
+          "type": "Image"
+        },
+        {
+          "name": "trend_ge.svg",
+          "path": "trend_ge.svg",
+          "type": "Image"
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "useStylableVisualContainerHeader": true,
+    "exportDataMode": "AllowSummarized",
+    "defaultDrillFilterOtherVisuals": true,
+    "allowChangeFilterTypes": true,
+    "useEnhancedTooltips": true,
+    "useDefaultAggregateDisplayName": true,
+    "queryLimitOption": "None",
+    "customMemoryLimit": "1048576",
+    "customTimeoutLimit": "225",
+    "locale": "en-US"
+  }
+}

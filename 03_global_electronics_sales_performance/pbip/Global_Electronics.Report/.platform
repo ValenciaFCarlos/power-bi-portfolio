@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Global_Electronics"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "06c3a1d0-1b47-4fbb-a99a-2cccfd56252a"
+  }
+}

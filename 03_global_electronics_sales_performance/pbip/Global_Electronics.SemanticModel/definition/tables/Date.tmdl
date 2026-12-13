@@ -1,0 +1,123 @@
+table Date
+	lineageTag: b610f7d4-5a64-4be9-8301-b9837cb30208
+	dataCategory: Time
+
+	column Date
+		isKey
+		formatString: General Date
+		lineageTag: edc4f7f0-6467-45e1-8b1c-612a1c5991d4
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+		sortByColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		formatString: 0
+		lineageTag: d5fe3fc2-032e-4172-bd05-56a339be0f13
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		lineageTag: 5fe9be94-63b8-4f94-825b-bc67acdac818
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Number'
+		formatString: 0
+		lineageTag: bc986694-4073-4c38-9049-b0ffa9b95212
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Number]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		lineageTag: 8121217c-ddb6-4851-b790-a59497d0c04e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year Month'
+		lineageTag: 82c40ac5-ebd4-4715-9b5c-da9c1bedd343
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year Month]
+		sortByColumn: 'Year Month Sort'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year Month Sort'
+		formatString: 0
+		lineageTag: 5dd9d9b8-c6b8-4600-9032-e55541d82bd1
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year Month Sort]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Weekday
+		lineageTag: fadce08a-c4b2-40a6-9949-f8b323b34a8f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Weekday]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Weekday Number'
+		formatString: 0
+		lineageTag: daa9b594-a9c3-4d4c-8063-c3091c647c08
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Weekday Number]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Is Weekend'
+		lineageTag: 27024a59-c899-4ed2-bf7d-21905b9ec406
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Is Weekend]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Start' = DATE ( 'Date'[Year], 'Date'[Month Number], 1 )
+		formatString: mmmm yyyy
+		lineageTag: 9a9845c3-ded7-49fe-8781-357bad24fdda
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	partition Date = calculated
+		mode: import
+		source =
+				
+				VAR MinDate = DATE ( YEAR ( MIN ( Sales[Order Date] ) ), 1, 1 )
+				VAR MaxDate = DATE ( YEAR ( MAX ( Sales[Delivery Date] ) ), 12, 31 )
+				RETURN
+				    ADDCOLUMNS (
+				        CALENDAR ( MinDate, MaxDate ),
+				        "Year", YEAR ( [Date] ),
+				        "Quarter", "Q" & QUARTER ( [Date] ),
+				        "Month Number", MONTH ( [Date] ),
+				        "Month", FORMAT ( [Date], "mmm" ),
+				        "Year Month", FORMAT ( [Date], "mmm yyyy" ),
+				        "Year Month Sort", YEAR ( [Date] ) * 100 + MONTH ( [Date] ),
+				        "Weekday", FORMAT ( [Date], "ddd" ),
+				        "Weekday Number", WEEKDAY ( [Date], 2 ),
+				        "Is Weekend", IF ( WEEKDAY ( [Date], 2 ) > 5, "Weekend", "Weekday" )
+				    )
+
+	annotation PBI_Id = cb48253716f344fca20a27b877524e5f
+

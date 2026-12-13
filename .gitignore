@@ -27,3 +27,6 @@ __pycache__/
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# Exception: public dataset (Maven Analytics, Public Domain) redistributed with project 03
+!03_global_electronics_sales_performance/datos/*.csv

@@ -1,0 +1,21 @@
+relationship AutoDetected_a546425a-a5b7-4321-8961-9ba346ff4a1c
+	fromColumn: Sales.CustomerKey
+	toColumn: Customers.CustomerKey
+
+relationship AutoDetected_20824554-a719-44bb-969b-c377384c2eec
+	fromColumn: Sales.StoreKey
+	toColumn: Stores.StoreKey
+
+relationship b32d9030-4cf9-1ff8-e79c-48fc966101a1
+	fromColumn: Sales.'Order Date'
+	toColumn: Date.Date
+
+relationship 6c9496e2-1270-4550-0772-ae59f2461de1
+	fromColumn: Sales.ProductKey
+	toColumn: Products.ProductKey
+
+relationship a620fb03-8b95-79ff-a6ce-2bc77ba96609
+	isActive: false
+	fromColumn: Sales.'Delivery Date'
+	toColumn: Date.Date
+

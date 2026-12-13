@@ -1,0 +1,286 @@
+table _Measures_
+	lineageTag: d29f1e64-39e3-4326-adb5-a6823274ffd0
+
+	measure 'Total Revenue' = SUMX ( Sales, Sales[Quantity] * RELATED ( Products[Unit Price USD] ) )
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 66a40603-b276-401f-8fd8-96056b9aca39
+
+	measure 'Total Cost' = SUMX ( Sales, Sales[Quantity] * RELATED ( Products[Unit Cost USD] ) )
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: f3d32b45-2fe8-4d1c-ac24-d3d7e37ca18d
+
+	measure 'Total Profit' = [Total Revenue] - [Total Cost]
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: e6c295fa-0890-4c5f-9f1d-c49da7d817ae
+
+	measure 'Profit Margin %' = DIVIDE ( [Total Profit], [Total Revenue] )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: c2ba6205-0564-4f08-b344-9b62cd956e56
+
+	measure 'Total Orders' = DISTINCTCOUNT ( Sales[Order Number] )
+		formatString: #,0
+		lineageTag: 5785641a-4ae1-478f-bd21-6058b12b5fc8
+
+	measure 'Total Quantity' = SUM ( Sales[Quantity] )
+		formatString: #,0
+		lineageTag: 8fdb0eb4-b3ef-4918-9704-c14f89fc3232
+
+	measure 'Avg Order Value' = DIVIDE ( [Total Revenue], [Total Orders] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: e0c8ea63-2cde-4e89-99cf-02752d01ae2f
+
+	measure 'Total Customers' = DISTINCTCOUNT ( Sales[CustomerKey] )
+		formatString: #,0
+		lineageTag: b53e2866-26cc-436c-bc75-1808cfdfab2a
+
+	measure 'Revenue per Customer' = DIVIDE ( [Total Revenue], [Total Customers] )
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 4c3eed79-1c0a-4d08-9f20-37e9c784d270
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Revenue PY' =
+			
+			VAR LastSaleDate = CALCULATE ( MAX ( Sales[Order Date] ), ALL ( Sales ) )
+			RETURN
+			    CALCULATE (
+			        [Total Revenue],
+			        SAMEPERIODLASTYEAR (
+			            FILTER ( VALUES ( 'Date'[Date] ), 'Date'[Date] <= LastSaleDate )
+			        )
+			    )
+		lineageTag: b7060ba7-b429-464d-9448-189a4d1e36d3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Revenue YoY % (Select a Year)' =
+			
+			IF (
+			    HASONEVALUE ( 'Date'[Year] ),
+			    DIVIDE ( [Total Revenue] - [Revenue PY], [Revenue PY] )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: b4a58cbd-aa38-45a4-9169-dcad42a93c9c
+
+	measure 'Revenue YTD' =
+			
+			TOTALYTD ( [Total Revenue], 'Date'[Date] )
+		lineageTag: 0449505d-4a8a-4928-9aa9-70b396dc2d12
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Profit PY' =
+			
+			CALCULATE ( [Total Profit], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		lineageTag: a2fca17c-2b37-4475-9f46-9b433b90f41f
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Online Revenue %' =
+			
+			DIVIDE (
+			    CALCULATE ( [Total Revenue], Sales[Sales Channel] = "Online" ),
+			    [Total Revenue]
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: bf1431b4-f496-4acc-9eb9-da23a74f34c0
+
+	measure 'Avg Delivery Days' =
+			
+			AVERAGE ( Sales[Delivery Days] )
+		formatString: 0
+		lineageTag: 051e6ca3-a3b8-49f4-8506-90ae3cf8ef66
+
+	measure 'Orders Delivered' =
+			
+			CALCULATE (
+			    [Total Orders],
+			    USERELATIONSHIP ( 'Date'[Date], Sales[Delivery Date] )
+			)
+		formatString: #,0
+		lineageTag: acf63b74-62f4-4ceb-8141-4fec9eccca46
+
+	measure 'YoY Color' = IF ( [Revenue YoY % (Select a Year)] >= 0, "#27AE60", "#C0392B" )
+		lineageTag: 49c2c35a-d5de-4b83-b5a4-62e8232b3039
+
+	measure 'Products Sold' = DISTINCTCOUNT ( Sales[ProductKey] )
+		formatString: #,0
+		lineageTag: c9200845-e957-47a7-91be-5d6b11264084
+
+	measure 'Profit per Unit' = DIVIDE ( [Total Profit], [Total Quantity] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 01628f1e-cf5d-42ea-a343-c2f3e3a360c1
+
+	measure 'Repeat Customer %' =
+			
+			DIVIDE (
+			    COUNTROWS ( FILTER ( VALUES ( Sales[CustomerKey] ), [Total Orders] > 1 ) ),
+			    [Total Customers]
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 07752db3-08a1-48ab-bb34-95ec14c46035
+
+	measure 'Avg Customer Age' =
+			
+			AVERAGEX ( FILTER ( Customers, [Total Orders] > 0 ), Customers[Age] )
+		formatString: 0.00
+		lineageTag: 326d529f-4146-4068-b541-0982417a9030
+
+	measure 'Orders per Customer' = DIVIDE ( [Total Orders], [Total Customers] )
+		formatString: 0.00
+		lineageTag: b4d3913f-0003-4613-bdfa-ff090c6d57c6
+
+	measure 'Online Revenue' = CALCULATE ( [Total Revenue], Sales[Sales Channel] = "Online" )
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: ac4f123a-def5-41e0-88fc-8608490cf2df
+
+	measure 'In-Store Revenue' = CALCULATE ( [Total Revenue], Sales[Sales Channel] = "In-Store" )
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 42480e3a-d67f-4210-a5e8-694805d6bd39
+
+	measure 'Total Stores' = CALCULATE ( DISTINCTCOUNT ( Sales[StoreKey] ), Sales[StoreKey] <> 0 )
+		formatString: 0
+		lineageTag: 832e0069-c64f-4a6d-88b7-95b3641944f6
+
+	measure 'Revenue per m2' =
+			
+			DIVIDE (
+			    CALCULATE ( [Total Revenue], Sales[StoreKey] <> 0 ),
+			    SUM ( Stores[Square Meters] )
+			)
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 71f1398a-b4b6-46ba-94d6-45c0dcbd07d9
+
+	measure 'Reference Date' = DATE ( 2021, 2, 20 )
+		formatString: yyyy-mm-dd
+		displayFolder: Remix
+		lineageTag: 73977110-3c3e-4152-86e5-eaa2394099da
+
+	measure 'Inactivity Threshold (days)' = 365
+		formatString: 0
+		displayFolder: Remix
+		lineageTag: 424dd08c-5e44-4371-a336-981530ff578e
+
+	measure 'Last Purchase per Customer' = CALCULATE ( MAX ( Sales[Order Date] ), REMOVEFILTERS ( 'Date' ) )
+		formatString: yyyy-mm-dd
+		displayFolder: Remix
+		lineageTag: ef82e92b-7a7f-4a29-84bc-de999a12319b
+
+	measure 'Customers with Purchase (base)' = COUNTROWS ( FILTER ( VALUES ( Customers[CustomerKey] ), NOT ISBLANK ( [Last Purchase per Customer] ) ) )
+		formatString: #,0
+		displayFolder: Remix
+		lineageTag: 0031cb8d-05de-4472-8f05-3298abfddd1e
+
+	measure 'Inactive Customers' =
+			VAR Cutoff = [Reference Date] - [Inactivity Threshold (days)]
+			RETURN COUNTROWS ( FILTER ( VALUES ( Customers[CustomerKey] ), VAR LastBuy = [Last Purchase per Customer] RETURN NOT ISBLANK ( LastBuy ) && LastBuy < Cutoff ) )
+		formatString: #,0
+		displayFolder: Remix
+		lineageTag: 3e5cbb12-3bf7-4956-9d84-9f9721265d57
+
+	measure '% Inactive Customers' = DIVIDE ( [Inactive Customers], [Customers with Purchase (base)] )
+		formatString: 0.0%
+		displayFolder: Remix
+		lineageTag: 560bb169-dbda-4f1f-bbde-985ab6bd8f36
+
+	measure 'Revenue at Risk' =
+			VAR Cutoff = [Reference Date] - [Inactivity Threshold (days)]
+			RETURN SUMX ( FILTER ( VALUES ( Customers[CustomerKey] ), VAR LastBuy = [Last Purchase per Customer] RETURN NOT ISBLANK ( LastBuy ) && LastBuy < Cutoff ), CALCULATE ( [Total Revenue], REMOVEFILTERS ( 'Date' ) ) )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: Remix
+		lineageTag: c5eec401-2fcd-4c8a-bf4b-e4158fdc30b5
+
+	measure 'YoY Retention Rate' =
+			VAR SelYear = SELECTEDVALUE ( 'Date'[Year] )
+			VAR PriorCust = CALCULATETABLE ( VALUES ( Sales[CustomerKey] ), REMOVEFILTERS ( 'Date' ), 'Date'[Year] = SelYear - 1 )
+			VAR CurrentCust = CALCULATETABLE ( VALUES ( Sales[CustomerKey] ), REMOVEFILTERS ( 'Date' ), 'Date'[Year] = SelYear )
+			RETURN IF ( NOT ISBLANK ( SelYear ), DIVIDE ( COUNTROWS ( INTERSECT ( PriorCust, CurrentCust ) ), COUNTROWS ( PriorCust ) ) )
+		formatString: 0.0%
+		displayFolder: Remix
+		lineageTag: 06e1c5c6-ff59-4b17-a450-21260ce1129b
+
+	measure 'Product Revenue Share %' = DIVIDE ( [Total Revenue], CALCULATE ( [Total Revenue], ALLSELECTED ( Products ) ) )
+		formatString: 0.00%
+		displayFolder: Remix
+		lineageTag: cc20e1ed-3674-4496-9928-888a62805243
+
+	measure 'Product Revenue Rank' = IF ( HASONEVALUE ( Products[ProductKey] ) && NOT ISBLANK ( [Total Revenue] ), RANKX ( ALLSELECTED ( Products ), ROUND ( [Total Revenue], 2 ), ROUND ( [Total Revenue], 2 ), DESC, Skip ) )
+		formatString: 0
+		displayFolder: Remix
+		lineageTag: 32c771d9-ab65-4666-890e-bb1001ca2c08
+
+	measure 'Cumulative Revenue Share (Pareto)' =
+			IF ( HASONEVALUE ( Products[ProductKey] ) && NOT ISBLANK ( [Total Revenue] ),
+			VAR Rev = ROUND ( [Total Revenue], 2 )
+			VAR T = ADDCOLUMNS ( ALLSELECTED ( Products ), "Rev_p", ROUND ( [Total Revenue], 2 ) )
+			RETURN DIVIDE ( SUMX ( FILTER ( T, [Rev_p] >= Rev ), [Rev_p] ), SUMX ( T, [Rev_p] ) ) )
+		formatString: 0.0%
+		displayFolder: Remix
+		lineageTag: 7329e533-3129-4d20-9985-ec94f8425da4
+
+	measure 'ABC Class' =
+			VAR CumShare = [Cumulative Revenue Share (Pareto)]
+			RETURN IF ( NOT ISBLANK ( CumShare ), SWITCH ( TRUE (), CumShare <= 0.8, "A", CumShare <= 0.95, "B", "C" ) )
+		displayFolder: Remix
+		lineageTag: 74788cf5-b6d9-4546-acaa-d1c4d4102863
+
+	measure 'High Volume Low Margin' =
+			IF ( HASONEVALUE ( Products[ProductKey] ) && NOT ISBLANK ( [Total Revenue] ),
+			VAR Units = [Total Quantity]
+			VAR T = ADDCOLUMNS ( ALLSELECTED ( Products ), "Units_p", [Total Quantity] )
+			VAR MedianUnits = MEDIANX ( FILTER ( T, NOT ISBLANK ( [Units_p] ) ), [Units_p] )
+			VAR OverallMargin = CALCULATE ( [Profit Margin %], ALLSELECTED ( Products ) )
+			RETURN IF ( Units > MedianUnits && [Profit Margin %] < OverallMargin, 1, 0 ) )
+		formatString: 0
+		displayFolder: Remix
+		lineageTag: c67981df-1079-4f1d-aa09-cd795f0d45ee
+
+	measure 'Last Full Year' =
+			VAR LastSale = CALCULATE ( MAX ( Sales[Order Date] ), ALL ( Sales ) )
+			VAR Y = YEAR ( LastSale )
+			RETURN IF ( LastSale >= DATE ( Y, 12, 31 ), Y, Y - 1 )
+		formatString: 0
+		displayFolder: Remix
+		lineageTag: 8c985e33-2084-41a1-a0d4-6fcec30fa408
+
+	measure 'Revenue YoY % (Card)' =
+			IF (
+			    HASONEVALUE ( 'Date'[Year] ),
+			    [Revenue YoY % (Select a Year)],
+			    VAR Y = [Last Full Year]
+			    VAR Cur  = CALCULATE ( [Total Revenue], REMOVEFILTERS ( 'Date' ), 'Date'[Year] = Y )
+			    VAR Prev = CALCULATE ( [Total Revenue], REMOVEFILTERS ( 'Date' ), 'Date'[Year] = Y - 1 )
+			    RETURN DIVIDE ( Cur - Prev, Prev )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Remix
+		lineageTag: 7a6fde60-971f-4fb3-83df-37ffaae6dbce
+
+	measure 'Revenue YoY Label' =
+			VAR LastSale = CALCULATE ( MAX ( Sales[Order Date] ), ALL ( Sales ) )
+			VAR Y = SELECTEDVALUE ( 'Date'[Year], [Last Full Year] )
+			VAR Partial = Y = YEAR ( LastSale ) && LastSale < DATE ( Y, 12, 31 )
+			RETURN Y & " vs " & ( Y - 1 ) & IF ( Partial, " (to date)", "" )
+		displayFolder: Remix
+		lineageTag: 74d5d60a-a621-4902-a5c2-3299b9d139ec
+
+	measure 'YoY Color (Card)' = IF ( ISBLANK ( [Revenue YoY % (Card)] ), "#9CA3AF", IF ( [Revenue YoY % (Card)] >= 0, "#27AE60", "#C0392B" ) )
+		displayFolder: Remix
+		lineageTag: 5d81623a-62d0-4d92-a850-9b736d7124cf
+
+	measure 'Revenue YoY Display' = IF ( ISBLANK ( [Revenue YoY % (Card)] ), "n/a", FORMAT ( [Revenue YoY % (Card)], "+0.0%;-0.0%;0.0%" ) )
+		displayFolder: Remix
+		lineageTag: f7459c25-4a27-4e72-b8ee-05f759c5b536
+
+	partition _Measures_ = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Changed Type",{"Column1"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_ResultType = Table
+
