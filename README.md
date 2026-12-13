@@ -19,7 +19,7 @@ Sales vs target for a fictional Indian retailer, by month, region and product. <
 Sales, inventory, suppliers, warehouses and logistics risk, with every data rule re-verified. <em>Public Kaggle dataset (Apache 2.0).</em>
 </td>
 <td width="33%" valign="top">
-<a href="https://github.com/ValenciaFCarlos/pemex-bi-financial-performance"><img src="https://raw.githubusercontent.com/ValenciaFCarlos/pemex-bi-financial-performance/main/imagenes/01_resumen.png" alt="Pemex Financial Performance"></a>
+<a href="https://github.com/ValenciaFCarlos/pemex-bi-financial-performance"><img src="assets/thumbnails/pemex_portada.jpg" alt="Pemex Financial Performance"></a>
 <h3><a href="https://github.com/ValenciaFCarlos/pemex-bi-financial-performance">Pemex Financial Performance</a></h3>
 Profitability, cash flow, debt and liquidity of Pemex, 2019-2025 plus preliminary 2026. <em>Public filings; separate repository.</em>
 </td>
