@@ -4,11 +4,11 @@
 
 ## What it is
 
-A ten-page Power BI report for sales managers of a fictional Indian retailer ("India Verkstore"). It tracks revenue and profit against target for a monthly review, filtered by year, month and region. The data model is a star schema built in Power BI Desktop (PBIP/TMDL), with all amounts converted from INR to USD at a fixed rate.
+A ten-page Power BI report for sales managers of a fictional Indian retailer ("India's Verkstore"). It tracks revenue and profit against target for a monthly review, filtered by year, month and region. The data model is a star schema built in Power BI Desktop (PBIP/TMDL), with all amounts converted from INR to USD at a fixed rate.
 
 Data covers 2025-01-01 to 2026-08-31 (8,356 order rows). Sep–Dec 2026 appears only as a forecast or plan, never as actual sales.
 
-![Uploading image.png…]()
+![India's Verkstore Executive Board cover page](screenshots/00_cover.jpg)
 
 
 ## Business questions it answers
